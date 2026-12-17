@@ -5,7 +5,7 @@
 			<font resource="Secondary-navbar" color="%accent%"/>
 		</style>
 		<style name="nav_panel_d">
-			<font resource="Secondary-navbar" color="%text_action%"/>
+			<font resource="Secondary-navbar" color="%text_dark%"/>
 		</style>
 		<style name="nav_panel_btn">
 			<image resource="nav_empty" highlightresource="nav_hl"/>
@@ -312,7 +312,7 @@
 		</style>
 		
 		<style name="slider_action">
-			<resource base="slider_classic" used="slider_classic" touch="handle_h_classic"/>
+			<resource base="slider_classic" used="slider_used" touch="handle_h_classic"/>
 		</style>
 		
 		<style name="console">

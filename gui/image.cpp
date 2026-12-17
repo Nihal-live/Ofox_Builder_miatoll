@@ -32,6 +32,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <math.h>
 
 #include <string>
 
@@ -106,5 +107,115 @@ int GUIImage::SetRenderPos(int x, int y, int w, int h)
 	mRenderX = x;
 	mRenderY = y;
 	return 0;
+}
+
+// Remember the tab the user came from so the capsule can glide across a page
+// boundary instead of snapping to the new tab.
+static int gLastNavPanelIndex = 0;
+
+GUINavPill::GUINavPill(xml_node<>* node) : GUIImage(node)
+{
+	mTargetX = mRenderX;
+	mCurX = (float)mRenderX;
+	mAnimating = false;
+	mFollowVar = LoadAttrString(node, "var", "nav_panel_id");
+
+	// Anchor the four targets to the placement X so display offsets and
+	// theme scaling are preserved, then apply the relative tab spacing.
+	int rawBase = LoadAttrIntScaleX(node, "x1", mRenderX);
+	for (int i = 0; i < 4; i++) {
+		char attr[8];
+		snprintf(attr, sizeof(attr), "x%d", i + 1);
+		int raw = LoadAttrIntScaleX(node, attr, rawBase);
+		mPositions[i] = mRenderX + (raw - rawBase);
+	}
+
+	int index = DataManager::GetIntValue(mFollowVar);
+	if (index < 0 || index > 3)
+		index = 0;
+	mIndex = index;
+	mPrevIndex = index;
+	mTargetX = mPositions[index];
+	mCurX = (float)mTargetX;
+	mRenderX = mTargetX;
+}
+
+void GUINavPill::SetTargetForIndex(int index, bool animate)
+{
+	if (index < 0 || index > 3)
+		return;
+
+	mTargetX = mPositions[index];
+	if (!animate) {
+		mCurX = (float)mTargetX;
+		mRenderX = mTargetX;
+		mAnimating = false;
+	} else {
+		mAnimating = (mRenderX != mTargetX);
+	}
+}
+
+int GUINavPill::Update(void)
+{
+	if (!isConditionTrue() || !mAnimating)
+		return 0;
+
+	// Eased horizontal lerp: 25% of the remaining distance each tick.
+	float delta = ((float)mTargetX - mCurX) * 0.25f;
+	if (fabsf(delta) < 0.75f) {
+		mCurX = (float)mTargetX;
+		mAnimating = false;
+		mPrevIndex = mIndex;
+	} else {
+		mCurX += delta;
+	}
+
+	int x = (int)lroundf(mCurX);
+	if (x != mRenderX) {
+		mRenderX = x;
+		return 2;
+	}
+	return mAnimating ? 2 : 0;
+}
+
+int GUINavPill::NotifyVarChange(const std::string& varName, const std::string& value)
+{
+	int ret = GUIImage::NotifyVarChange(varName, value);
+
+	if (varName == mFollowVar) {
+		int index = atoi(value.c_str());
+		if (index >= 0 && index <= 3 && index != mIndex) {
+			// Keep the tab we are leaving available for the next page.
+			gLastNavPanelIndex = mIndex;
+			mPrevIndex = mIndex;
+			mIndex = index;
+			SetTargetForIndex(index, true);
+		}
+	}
+	return ret;
+}
+
+void GUINavPill::SetPageFocus(int inFocus)
+{
+	if (inFocus) {
+		int index = DataManager::GetIntValue(mFollowVar);
+		if (index < 0 || index > 3)
+			index = 0;
+
+		// Start where the previous tab left the capsule, then ease to the
+		// tab that owns this page.
+		mCurX = (float)mPositions[gLastNavPanelIndex];
+		mRenderX = (int)lroundf(mCurX);
+		mTargetX = mPositions[index];
+		mAnimating = (mRenderX != mTargetX);
+		mPrevIndex = mIndex;
+		mIndex = index;
+	} else {
+		// If a tab change arrived before the page lost focus, glide from the
+		// tab we actually came from.
+		gLastNavPanelIndex = (mIndex != mPrevIndex) ? mPrevIndex : mIndex;
+		if (gLastNavPanelIndex < 0 || gLastNavPanelIndex > 3)
+			gLastNavPanelIndex = 0;
+	}
 }
 

@@ -259,6 +259,32 @@ protected:
 	ImageResource* mHighlightImage;
 };
 
+// GUINavPill - Active floating-nav capsule with an eased horizontal slide.
+// The four target X positions come from x1..x4 attributes; var defaults to
+// nav_panel_id. The previous tab is remembered across page switches so the
+// pill glides from the tab you left to the tab you entered.
+class GUINavPill : public GUIImage
+{
+public:
+	GUINavPill(xml_node<>* node);
+
+public:
+	virtual int Update(void);
+	virtual int NotifyVarChange(const std::string& varName, const std::string& value);
+	virtual void SetPageFocus(int inFocus);
+
+protected:
+	void SetTargetForIndex(int index, bool animate);
+
+	int mTargetX;
+	float mCurX;
+	int mPositions[4];
+	std::string mFollowVar;
+	bool mAnimating;
+	int mIndex;
+	int mPrevIndex;
+};
+
 // GUIFill - Used for fill colors
 class GUIFill : public GUIObject, public RenderObject
 {
@@ -1077,7 +1103,10 @@ protected:
 	ImageResource* sTouch;
 	int sTouchW, sTouchH;
 	int sCurTouchX;
+	int sTargetTouchX;
 	int sUpdate;
+	bool sAnimating;
+	bool sDragging;
 };
 
 // these are ASCII codes reported via NotifyCharInput

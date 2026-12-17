@@ -18,17 +18,17 @@
 
 		<shape name="btn_raised_warn" w="%btn_w%" h="%btn_h%" radius="-1" color="#E51C23" />
 		<shape name="nav_empty" w="200" h="168" color="#00000000"/>
-		<shape name="nav_hl" color="#B8B8B842" radius="36" w="200" h="168"/>
+		<image name="nav_hl" filename="Default/NavPanel/nav_pill_hl" retainaspect="1"/>
 		<shape name="nb_gesture_line" w="210" h="7" color="%text%" radius="-1" />
 		<shape name="search_bar_bg" color="%cards_bg%" radius="36" w="984" h="260" />
-		<shape name="nav_pill" color="%accent%" radius="-1" w="%np_pill_w%" h="%np_pill_h%" />
+		<image name="nav_pill" filename="Default/NavPanel/nav_pill_active" retainaspect="1"/>
 
 		<shape name="power_card" color="%cards_bg%" radius="32" w="324" h="294" />
 
 		<shape name="nb_empty" color="#00000000" w="318" h="144" />
 		<shape name="nb_hl" color="#B8B8B842" radius="-1" w="318" h="144" />
 		
-		<shape name="nav_bg" color="%cards_bg%" radius="36" w="%nav_panel_w%" h="%nav_panel_h%" />
+		<image name="nav_bg" filename="Default/NavPanel/nav_pill_dock" retainaspect="1"/>
 
 		<!-- Main switch background -->
 		<shape name="main_switch_card_active" color="%accent%" radius="48" w="1000" h="168"/>

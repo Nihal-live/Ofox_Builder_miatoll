@@ -113,29 +113,13 @@
 				<placement x="0" y="%nav_panel_y%" w="%screen_w%" h="%nav_panel_full_h%"/>
 			</fill>
 
-			<image>
-				<condition var1="nav_panel_id" var2="0"/>
-				<placement x="%np_pill_x1%" y="%np_pill_y%" />
+			<!-- One continuously animated capsule instead of four snap images. -->
+			<navpill var="nav_panel_id"
+				x1="%np_pill_x1%" x2="%np_pill_x2%"
+				x3="%np_pill_x3%" x4="%np_pill_x4%">
+				<placement x="%np_pill_x1%" y="%np_pill_y%"/>
 				<image resource="nav_pill"/>
-			</image>
-
-			<image>
-				<condition var1="nav_panel_id" var2="1"/>
-				<placement x="%np_pill_x2%" y="%np_pill_y%" />
-				<image resource="nav_pill"/>
-			</image>
-
-			<image>
-				<condition var1="nav_panel_id" var2="2"/>
-				<placement x="%np_pill_x3%" y="%np_pill_y%" />
-				<image resource="nav_pill"/>
-			</image>
-
-			<image>
-				<condition var1="nav_panel_id" var2="3"/>
-				<placement x="%np_pill_x4%" y="%np_pill_y%"/>
-				<image resource="nav_pill"/>
-			</image>
+			</navpill>
 			
 			<image>
 				<condition var1="nav_panel_id" var2="0"/>

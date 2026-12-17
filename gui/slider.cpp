@@ -121,6 +121,9 @@ GUISlider::GUISlider(xml_node<>* node) : GUIObject(node)
 	sAction = new GUIAction(node);
 
 	sCurTouchX = mRenderX;
+	sTargetTouchX = mRenderX;
+	sAnimating = false;
+	sDragging = false;
 	sUpdate = 1;
 }
 
@@ -168,6 +171,25 @@ int GUISlider::Update(void)
 	if (!isConditionTrue())
 		return 0;
 
+	if (sAnimating)
+	{
+		// Eased thumb movement: the thumb follows the finger quickly, while
+		// release/cancel settles back with a softer spring.
+		int delta = sTargetTouchX - sCurTouchX;
+		if (delta == 0) {
+			sAnimating = false;
+		} else if (abs(delta) < 2) {
+			sCurTouchX = sTargetTouchX;
+			sAnimating = false;
+		} else {
+			int step = (int)(delta * (sDragging ? 0.5f : 0.25f));
+			if (step == 0)
+				step = (delta > 0) ? 1 : -1;
+			sCurTouchX += step;
+		}
+		return 2;
+	}
+
 	if (sUpdate)
 		return 2;
 	return 0;
@@ -178,8 +200,6 @@ int GUISlider::NotifyTouch(TOUCH_STATE state, int x, int y)
 	if (!isConditionTrue())
 		return -1;
 
-	static bool dragging = false;
-
 	switch (state)
 	{
 	case TOUCH_START:
@@ -189,33 +209,39 @@ int GUISlider::NotifyTouch(TOUCH_STATE state, int x, int y)
 			sCurTouchX = x - (sTouchW / 2);
 			if (sCurTouchX < mRenderX)
 				sCurTouchX = mRenderX;
-			dragging = true;
+			sTargetTouchX = sCurTouchX;
+			sAnimating = false;
+			sDragging = true;
 		}
 		break;
 
 	case TOUCH_DRAG:
-		if (!dragging)
+		if (!sDragging)
 			return 0;
 		if (y < mRenderY - sTouchH || y > mRenderY + (sTouchH * 2))
 		{
-			sCurTouchX = mRenderX;
-			dragging = false;
+			sTargetTouchX = mRenderX;
+			sAnimating = true;
+			sDragging = false;
 			sUpdate = 1;
 			break;
 		}
-		sCurTouchX = x - (sTouchW / 2);
-		if (sCurTouchX < mRenderX)
-			sCurTouchX = mRenderX;
-		if (sCurTouchX > mRenderX + mRenderW - sTouchW)
-			sCurTouchX = mRenderX + mRenderW - sTouchW;
+		sTargetTouchX = x - (sTouchW / 2);
+		if (sTargetTouchX < mRenderX)
+			sTargetTouchX = mRenderX;
+		if (sTargetTouchX > mRenderX + mRenderW - sTouchW)
+			sTargetTouchX = mRenderX + mRenderW - sTouchW;
+		sAnimating = true;
 		sUpdate = 1;
 		break;
 
 	case TOUCH_RELEASE:
-		if (!dragging)
+		if (!sDragging)
 			return 0;
 
-		if (sCurTouchX >= mRenderX + mRenderW - sTouchW) {
+		// Compare the target (not the eased visual position) so a fast swipe
+		// still confirms even while the thumb is catching up.
+		if (sTargetTouchX >= mRenderX + mRenderW - sTouchW) {
 
 #ifndef TW_NO_HAPTICS
 			DataManager::Vibrate("tw_button_vibrate");
@@ -224,8 +250,9 @@ int GUISlider::NotifyTouch(TOUCH_STATE state, int x, int y)
 			sAction->doActions();
 		}
 
-		sCurTouchX = mRenderX;
-		dragging = false;
+		sTargetTouchX = mRenderX;
+		sAnimating = true;
+		sDragging = false;
 		sUpdate = 1;
 	case TOUCH_REPEAT:
 	case TOUCH_HOLD:

@@ -389,6 +389,12 @@ bool Page::ProcessNode(xml_node<>* page, std::vector<xml_node<>*> *templates, in
 			mObjects.push_back(element);
 			mRenders.push_back(element);
 		}
+		else if (type == "navpill")
+		{
+			GUINavPill* element = new GUINavPill(child);
+			mObjects.push_back(element);
+			mRenders.push_back(element);
+		}
 		else if (type == "fill")
 		{
 			GUIFill* element = new GUIFill(child);
