@@ -820,9 +820,10 @@ static int runPages(const char *page_name, const int stop_on_page_done)
 
 #ifndef PRINT_RENDER_TIME
 			if (ret > 1)
+			{
 				PageManager::Render();
-
-			drawPageFade();
+				drawPageFade();
+			}
 
 			if (ret > 0)
 				flip();
