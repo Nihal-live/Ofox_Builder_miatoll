@@ -36,14 +36,19 @@ on:
         options:
         - 12.1
         - 11.0
+        - 16.0
       DEVICE_TREE:
         description: 'OrangeFox Device Tree'
         required: true
-        default: 'https://gitlab.com/OrangeFox/device/miatoll.git'
+        default: 'https://github.com/Nihal-live/Ofox_Builder_miatoll.git'
       DEVICE_TREE_BRANCH:
         description: 'OrangeFox Device Tree Branch (verify in the "Check device tree branches" step log)'
         required: true
-        default: 'fox_12.1'
+        default: 'dt-fox_12.1'
+      UI_BRANCH:
+        description: 'bootable/recovery branch in this repo (auto = ui-fox_<MANIFEST_BRANCH>; none = keep the repo-synced tree)'
+        required: false
+        default: 'auto'
       DEVICE_PATH:
         description: 'Specify your Device Path'
         required: true
@@ -87,8 +92,9 @@ on:
     inputs:
       BUILD_MODE: { type: string, required: false, default: 'full' }
       MANIFEST_BRANCH: { type: string, required: false, default: '12.1' }
-      DEVICE_TREE: { type: string, required: false, default: 'https://gitlab.com/OrangeFox/device/miatoll.git' }
-      DEVICE_TREE_BRANCH: { type: string, required: false, default: 'fox_12.1' }
+      DEVICE_TREE: { type: string, required: false, default: 'https://github.com/Nihal-live/Ofox_Builder_miatoll.git' }
+      DEVICE_TREE_BRANCH: { type: string, required: false, default: 'dt-fox_12.1' }
+      UI_BRANCH: { type: string, required: false, default: 'auto' }
       DEVICE_PATH: { type: string, required: false, default: 'device/xiaomi/miatoll' }
       DEVICE_NAME: { type: string, required: false, default: 'miatoll' }
       KERNEL_REPO: { type: string, required: false, default: 'https://github.com/Nihal-live/Erabous_Kernel.git' }
@@ -111,6 +117,9 @@ env:
   FOX_DIR: ${{ github.workspace }}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
   FIX_SHA: fd98f33a722bd0bd52034f170bb91e2862654d6b
   FIX_REMOTE: https://gitlab.com/OrangeFox/bootable/Recovery.git
+  # Editable bootable/recovery (UI/UX) sources live in orphan branches of
+  # this repo, so repo sync no longer has to reach GitLab for our changes.
+  UI_REPO: https://github.com/Nihal-live/Ofox_Builder_miatoll.git
   # ---------------- kernel build settings (edit here) ----------------
   # Kernel source for BUILD_MODE=full / kernel-only.
   KERNEL_REPO: ${{ inputs.KERNEL_REPO }}
@@ -726,7 +735,7 @@ jobs:
         fi
 
     - name: Set-up Manifest
-      if: (inputs.MANIFEST_BRANCH == '11.0' || inputs.MANIFEST_BRANCH == '12.1') && inputs.BUILD_MODE != 'kernel-only'
+      if: (inputs.MANIFEST_BRANCH == '11.0' || inputs.MANIFEST_BRANCH == '12.1' || inputs.MANIFEST_BRANCH == '16.0') && inputs.BUILD_MODE != 'kernel-only'
       run: |
         set -uo pipefail
         LOG="${GITHUB_WORKSPACE}/manifest_sync.log"
@@ -771,6 +780,42 @@ jobs:
         fi
         echo "Manifest sync completed; disk after sync:" | tee -a "$LOG"
         df -h "${GITHUB_WORKSPACE}" | tee -a "$LOG"
+
+    - name: Replace bootable/recovery with UI branch
+      if: inputs.BUILD_MODE != 'kernel-only'
+      env:
+        UI_BRANCH_INPUT: ${{ inputs.UI_BRANCH }}
+        MANIFEST_BRANCH: ${{ inputs.MANIFEST_BRANCH }}
+      run: |
+        set -Eeuo pipefail
+        requested="${UI_BRANCH_INPUT:-auto}"
+        auto=0
+        case "$requested" in
+          auto|AUTO|'') ui_branch="ui-fox_${MANIFEST_BRANCH}"; auto=1 ;;
+          none|NONE)
+            echo "UI replacement disabled (UI_BRANCH=$requested); keeping repo-synced bootable/recovery"
+            exit 0
+            ;;
+          *) ui_branch="$requested" ;;
+        esac
+
+        if ! git ls-remote --exit-code --heads "$UI_REPO" "$ui_branch" >/dev/null 2>&1; then
+          if [ "$auto" = "1" ]; then
+            echo "::warning::UI branch '$ui_branch' not found in $UI_REPO; keeping repo-synced bootable/recovery"
+            exit 0
+          fi
+          echo "::error::UI branch '$ui_branch' not found in $UI_REPO"
+          git ls-remote --heads "$UI_REPO" || true
+          exit 1
+        fi
+
+        echo "Replacing ${FOX_DIR}/bootable/recovery with $UI_REPO @ $ui_branch"
+        rm -rf "${FOX_DIR}/bootable/recovery"
+        git clone --depth 1 --branch "$ui_branch" "$UI_REPO" "${FOX_DIR}/bootable/recovery"
+        cd "${FOX_DIR}/bootable/recovery"
+        echo "UI_COMMIT_ID=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+        git log -1 --oneline
+        git status --short | head
 
     - name: Clone Device Tree
       if: inputs.BUILD_MODE != 'kernel-only'
@@ -892,16 +937,27 @@ jobs:
         else
           git remote add fix "${FIX_REMOTE}" 2>/dev/null || true
           set +e
-          git fetch --no-tags fix "${FIX_SHA}" && git cherry-pick -x "${FIX_SHA}"
-          RC=$?
+          # Shallow UI clones have only one commit, so ask for the fix commit
+          # plus its parent (depth 2) before attempting the cherry-pick.
+          git fetch --no-tags --depth=2 fix "${FIX_SHA}"
+          FETCH_RC=$?
+          if [ $FETCH_RC -eq 0 ]; then
+            git cherry-pick -x "${FIX_SHA}"
+            RC=$?
+          else
+            RC=$FETCH_RC
+          fi
           set -e
           if [ $RC -eq 0 ]; then
             echo "cherry-pick OK"
           else
-            echo "cherry-pick failed (rc=$RC), applying manual text patch"
+            echo "cherry-pick unavailable/failed (rc=$RC); aborting and checking for manual patch"
             git cherry-pick --abort 2>/dev/null || true
             git checkout -- . 2>/dev/null || true
-            python3 - <<'PY_EOF'
+            if grep -q "NotifyTouch(TOUCH_START, centerX, centerY)" "$F"; then
+              echo "Fix already present after abort, skipping manual patch."
+            else
+              python3 - <<'PY_EOF'
         import re, sys
         p = 'gui/pages.cpp'
         s = open(p).read()
@@ -929,6 +985,7 @@ jobs:
         open(p, 'w').write(s)
         print("manual patch applied")
         PY_EOF
+            fi
           fi
         fi
 
@@ -1162,7 +1219,13 @@ jobs:
         cp -v "${GITHUB_WORKSPACE}/build.log" "${GITHUB_WORKSPACE}/artifacts/" 2>/dev/null || true
         cp -v "${GITHUB_WORKSPACE}/build_environment.log" "${GITHUB_WORKSPACE}/artifacts/" 2>/dev/null || true
         cp -v "${GITHUB_WORKSPACE}/manifest_sync.log" "${GITHUB_WORKSPACE}/artifacts/" 2>/dev/null || true
-        (cd "${FOX_DIR}/bootable/recovery" && git --no-pager diff HEAD~1 -- gui/pages.cpp > "${GITHUB_WORKSPACE}/artifacts/pages.cpp.patch" 2>/dev/null) || true
+        # UI branches are shallow clones, so HEAD~1 does not exist there; save
+        # any uncommitted manual patch plus the tip commit's pages.cpp diff.
+        (
+          cd "${FOX_DIR}/bootable/recovery" || exit 0
+          git --no-pager diff HEAD -- gui/pages.cpp 2>/dev/null || true
+          git --no-pager show --format= --patch HEAD -- gui/pages.cpp 2>/dev/null || true
+        ) > "${GITHUB_WORKSPACE}/artifacts/pages.cpp.patch" || true
         ls -la "${GITHUB_WORKSPACE}/artifacts"
 
     - name: Upload artifacts
