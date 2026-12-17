@@ -62,8 +62,13 @@ on init
     write /sys/class/leds/vibrator/trigger "transient"
 
 on fs
+    on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    start qseecomd
+    start keymaster-4-0-qti
+    start keymaster-4-1-qti
+    start gatekeeper-1-0-qti
     chown system system /sys/bus/i2c/drivers/aw8697_haptic/2-005a/f0_save
     chown system system /sys/bus/i2c/drivers/aw8697_haptic/2-005a/osc_save
     chown system system /sys/bus/i2c/drivers/aw8697_haptic/3-005a/osc_save
