@@ -278,9 +278,11 @@ protected:
 
 	int mTargetX;
 	float mCurX;
+	float mStartX;
 	int mPositions[4];
 	std::string mFollowVar;
 	bool mAnimating;
+	int mAnimFrame;
 	int mIndex;
 	int mPrevIndex;
 };

@@ -514,7 +514,8 @@
 		<variable name="terminal_num_height" value="%screen_min_cut%-1132"/>
 		<variable name="terminal_nokb_height" value="%screen_min_cut%-270"/>
 		<variable name="console_brightness_y" value="%screen_h%-325"/>
-		<variable name="console_flash_y" value="%screen_h%-228"/>
+		<!-- Centred on the brightness track so it sits beside it -->
+		<variable name="console_flash_y" value="%screen_h%-277"/>
 		
 		<!-- Dialogs -->
 		<variable name="dialog_w" value="840"/>

@@ -69,6 +69,11 @@ using namespace rapidxml;
 // Global values
 static int gGuiInitialized = 0;
 static TWAtomicInt gForceRender;
+// Short page-entry fade: the new page rises out of the theme background. It
+// also gives page switches a smoother feel without cross-fading two pages.
+static int gPageFadeFrames = 0;
+static const int PAGE_FADE_FRAMES = 8;
+static const int PAGE_FADE_ALPHA = 132;
 blanktimer blankTimer;
 int ors_read_fd = -1;
 static FILE* orsout = NULL;
@@ -725,6 +730,28 @@ static void loopTimer(int input_timeout_ms)
 	} while (1);
 }
 
+static void beginPageFade(void)
+{
+	gPageFadeFrames = PAGE_FADE_FRAMES;
+}
+
+// Draw the fade over the freshly rendered page. The last step has alpha 0 so
+// the final frame is completely clear.
+static void drawPageFade(void)
+{
+	if (gPageFadeFrames <= 0)
+		return;
+
+	gPageFadeFrames--;
+	int alpha = (gPageFadeFrames * PAGE_FADE_ALPHA) / PAGE_FADE_FRAMES;
+	if (alpha > 0) {
+		gr_color(0x18, 0x18, 0x25, alpha);
+		gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+	}
+	if (gPageFadeFrames > 0)
+		gForceRender.set_value(1);
+}
+
 static int runPages(const char *page_name, const int stop_on_page_done)
 {
 	DataManager::SetValue("tw_page_done", 0);
@@ -795,6 +822,8 @@ static int runPages(const char *page_name, const int stop_on_page_done)
 			if (ret > 1)
 				PageManager::Render();
 
+			drawPageFade();
+
 			if (ret > 0)
 				flip();
 #else
@@ -804,6 +833,7 @@ static int runPages(const char *page_name, const int stop_on_page_done)
 				int32_t render_t, flip_t;
 				clock_gettime(CLOCK_MONOTONIC, &start);
 				PageManager::Render();
+				drawPageFade();
 				clock_gettime(CLOCK_MONOTONIC, &end);
 				render_t = TWFunc::timespec_diff_ms(start, end);
 
@@ -821,6 +851,7 @@ static int runPages(const char *page_name, const int stop_on_page_done)
 		{
 			gForceRender.set_value(0);
 			PageManager::Render();
+			drawPageFade();
 			flip();
 			input_timeout_ms = 0;
 		}
@@ -852,6 +883,7 @@ int gui_changePage(std::string newPage)
 {
 	LOGINFO("Set page: '%s'\n", newPage.c_str());
 	PageManager::ChangePage(newPage);
+	beginPageFade();
 	gForceRender.set_value(1);
 	return 0;
 }

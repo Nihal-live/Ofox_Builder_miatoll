@@ -112,11 +112,14 @@ int GUIImage::SetRenderPos(int x, int y, int w, int h)
 // Remember the tab the user came from so the capsule can glide across a page
 // boundary instead of snapping to the new tab.
 static int gLastNavPanelIndex = 0;
+static const int NAV_ANIM_FRAMES = 9;
 
 GUINavPill::GUINavPill(xml_node<>* node) : GUIImage(node)
 {
 	mTargetX = mRenderX;
 	mCurX = (float)mRenderX;
+	mStartX = mCurX;
+	mAnimFrame = 0;
 	mAnimating = false;
 	mFollowVar = LoadAttrString(node, "var", "nav_panel_id");
 
@@ -137,6 +140,7 @@ GUINavPill::GUINavPill(xml_node<>* node) : GUIImage(node)
 	mPrevIndex = index;
 	mTargetX = mPositions[index];
 	mCurX = (float)mTargetX;
+	mStartX = mCurX;
 	mRenderX = mTargetX;
 }
 
@@ -151,6 +155,9 @@ void GUINavPill::SetTargetForIndex(int index, bool animate)
 		mRenderX = mTargetX;
 		mAnimating = false;
 	} else {
+		// Restart the ease from wherever the capsule currently is.
+		mStartX = mCurX;
+		mAnimFrame = 0;
 		mAnimating = (mRenderX != mTargetX);
 	}
 }
@@ -160,15 +167,16 @@ int GUINavPill::Update(void)
 	if (!isConditionTrue() || !mAnimating)
 		return 0;
 
-	// Eased horizontal lerp: covers most of the distance in ~8 frames, then
-	// settles. Rapid tab changes simply retarget the same spring.
-	float delta = ((float)mTargetX - mCurX) * 0.28f;
-	if (fabsf(delta) < 0.5f) {
+	// Cubic ease-out over a fixed frame count: quick departure, soft landing,
+	// and no overshoot when tabs are tapped rapidly.
+	if (++mAnimFrame >= NAV_ANIM_FRAMES) {
 		mCurX = (float)mTargetX;
 		mAnimating = false;
 		mPrevIndex = mIndex;
 	} else {
-		mCurX += delta;
+		float t = (float)mAnimFrame / (float)NAV_ANIM_FRAMES;
+		float inv = 1.0f - t;
+		mCurX = mStartX + ((float)mTargetX - mStartX) * (1.0f - inv * inv * inv);
 	}
 
 	int x = (int)lroundf(mCurX);
@@ -208,6 +216,8 @@ void GUINavPill::SetPageFocus(int inFocus)
 		mCurX = (float)mPositions[gLastNavPanelIndex];
 		mRenderX = (int)lroundf(mCurX);
 		mTargetX = mPositions[index];
+		mStartX = mCurX;
+		mAnimFrame = 0;
 		mAnimating = (mRenderX != mTargetX);
 		mPrevIndex = mIndex;
 		mIndex = index;

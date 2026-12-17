@@ -111,6 +111,13 @@
 
 			<image>
 				<condition var1="of_flashlight_enable" var2="1"/>
+				<condition var1="of_flash_on" var2="1"/>
+				<placement x="996" y="%console_flash_y%" placement="4"/>
+				<image resource="console_flash_hl"/>
+			</image>
+
+			<image>
+				<condition var1="of_flashlight_enable" var2="1"/>
 				<condition var1="of_flash_on" op="!=" var2="1"/>
 				<placement x="996" y="%console_flash_y%" placement="4"/>
 				<image resource="actionbar_flash"/>

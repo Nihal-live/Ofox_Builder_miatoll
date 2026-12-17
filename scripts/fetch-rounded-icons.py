@@ -237,6 +237,23 @@ def rounded_rect_png(dest: Path, w: int, h: int, radius: int,
     print(f"png  {dest.relative_to(IMAGES)}  ({w}x{h})")
 
 
+def vertical_fade_png(dest: Path, w: int, h: int, color: str = "#181825",
+                      start_alpha: int = 215, end_alpha: int = 0) -> None:
+    """Top scrim: keeps status/text readable over bright wallpapers."""
+    r = int(color[1:3], 16)
+    g = int(color[3:5], 16)
+    b = int(color[5:7], 16)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(h):
+        a = start_alpha + (end_alpha - start_alpha) * y // max(1, h - 1)
+        for x in range(w):
+            px[x, y] = (r, g, b, a)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    img.save(dest)
+    print(f"png  {dest.relative_to(IMAGES)}  ({w}x{h})")
+
+
 def main() -> int:
     missing = write_icons()
     for name, lucide in PNG_TARGETS.items():
@@ -252,6 +269,9 @@ def main() -> int:
     # Press highlight: a soft periwinkle glow instead of the old grey chip.
     rounded_rect_png(NAV_DIR / "nav_pill_hl.png", 200, 168, 36,
                      "#B4BEFE", alpha=51)
+    # Soft top scrim for wallpaper pages: readable status bar and titles.
+    vertical_fade_png(NAV_DIR / "top_scrim.png", 1080, 300)
+
     # Custom wallpaper placeholder (solid palette background). Never overwrite
     # an existing file: it may be the user's own picture.
     wallpaper = CUSTOM_DIR / "background.png"

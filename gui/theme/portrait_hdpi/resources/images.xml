@@ -10,6 +10,7 @@
 	<resources>
         <!-- Drop-in wallpaper: replace Default/Custom/background.png (1080x2400) -->
         <image name="custom_bg" filename="Default/Custom/background" retainaspect="1"/>
+        <image name="top_scrim" filename="Default/NavPanel/top_scrim" retainaspect="1"/>
         <!-- Mouse cursor -->
         <image name="cursor" filename="Default/Other/cursor" retainaspect="1"/>
 
@@ -20,6 +21,7 @@
 
 		<shape name="btn_raised_warn" w="%btn_w%" h="%btn_h%" radius="-1" color="#E51C23" />
 		<shape name="nav_empty" w="200" h="168" color="#00000000"/>
+        <shape name="console_flash_hl" color="#B4BEFE33" radius="-1" w="120" h="120"/>
 		<image name="nav_hl" filename="Default/NavPanel/nav_pill_hl" retainaspect="1"/>
 		<shape name="nb_gesture_line" w="210" h="7" color="%text%" radius="-1" />
 		<shape name="search_bar_bg" color="%cards_bg%" radius="36" w="984" h="260" />

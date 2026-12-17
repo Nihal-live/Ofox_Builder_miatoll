@@ -180,7 +180,7 @@
 
 		<style name="settingslist">
 			<highlight color="%highlight_color_full%"/>
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
 			<icon selected="checkbox_true" unselected="checkbox_false"/>
 			<iconsize w="%col1_x_caption%" h="90" padding="25"/>
@@ -191,7 +191,7 @@
 			<highlight color="%highlight_color_full%"/>
 			<group color="%groupitems_clr%"/>
 			<padding top="40" bottom="40"/>
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
 			<icon selected="checkbox_true" unselected="checkbox_false"/>
 			<iconsize w="%col1_x_caption%" h="90" padding="25"/>
@@ -206,7 +206,7 @@
 		<style name="radiobox_group">
 			<group color="%groupitems_clr%"/>
 			<padding top="40" bottom="40"/>
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
 			<icon selected="radio_true" unselected="radio_false" />
@@ -215,7 +215,7 @@
 		</style>
 		
 		<style name="listbox">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
 			<icon selected="radio_true" unselected="radio_false" />
@@ -229,7 +229,7 @@
 		</style>
 		
 		<style name="btn_list">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
 			<iconsize w="216" h="%bl_h1%" padding="24"/>
@@ -237,7 +237,7 @@
 		</style>
 
 		<style name="group_list">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<group arrowresource="arrow_r" color="%groupitems_clr%"/>
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
@@ -246,7 +246,7 @@
 		</style>
 
 		<style name="group_list_flat">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<group color="%groupitems_clr%"/>
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
@@ -255,7 +255,7 @@
 		</style>
 
 		<style name="partitionlist">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<group color="%groupitems_clr%"/>
 			<padding top="40" bottom="40"/>
 			<highlight color="%highlight_color_full%"/>
@@ -266,7 +266,7 @@
 		</style>
 
 		<style name="partitionlist_dialog">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<group color="%groupitems_clr%"/>
 			<padding top="40" bottom="40"/>
 			<highlight color="%highlight_color_full%"/>
@@ -277,7 +277,7 @@
 		</style>
 
 		<style name="partitionlist_radio">
-			<background color="%background%"/>
+			<background color="%list_bg%"/>
 			<group color="%groupitems_clr%"/>
 			<padding top="40" bottom="40"/>
 			<highlight color="%highlight_color_full%"/>
@@ -290,7 +290,7 @@
 		<style name="fileselector_b">
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
-			<background color="%background%" />
+			<background color="%list_bg%" />
 			<exicon up="up_icon" link="link_icon" block="block_icon"  zip="zip_icon" img="img_icon" txt="txt_icon" png="png_icon" />
 			<iconsize w="216" h="168" padding="0" bg="fs_bg_big" />
 			<font resource="body2" spacing="%fileselector_spacing%" color="%text%" />
@@ -299,7 +299,7 @@
 		<style name="fileselector_s">
 			<highlight color="%highlight_color_full%"/>
 			<fastscroll rectcolor="%accent%" w="%fastscroll_w%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%" />
-			<background color="%background%" />
+			<background color="%list_bg%" />
 			<exicon up="up_icon_small" link="link_icon_small" block="block_icon_small" zip="zip_icon_small" img="img_icon_small" txt="txt_icon_small" png="png_icon_small" />
 			<iconsize w="128" h="96" padding="-4" />
 			<font resource="body2" spacing="%fileselector_spacing%" color="%text%" />

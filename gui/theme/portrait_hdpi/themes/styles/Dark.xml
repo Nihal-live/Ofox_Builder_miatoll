@@ -146,7 +146,7 @@
 		<image name="actionbar_encr_dis" filename="SVG/ActionBar/encr_dis.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_encr_ena" filename="SVG/ActionBar/encr_ena.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_flash" filename="SVG/ActionBar/flashlight_off.svg" retainaspect="1" tint="#CDD6F4" scale="2.75"/>
-		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#CDD6F4" scale="2.75"/>
+		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#B4BEFE" scale="2.75"/>
 		<image name="actionbar_reset" filename="SVG/ActionBar/reset.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_settings" filename="SVG/ActionBar/settings.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_sort" filename="SVG/ActionBar/sort.svg" retainaspect="1" tint="#CDD6F4"/>
@@ -258,11 +258,13 @@
 		<variable name="neutral_700" value="#45475A" />
 
 		<variable name="background" value="#181825"/>
+		<!-- Translucent surface so wallpaper colour never fights the text -->
+		<variable name="list_bg" value="#181825AD"/>
 
 		<variable name="power_bg" value="#1D1E26"/>
 		<variable name="power_hl" value="#2E303D"/>
-		<variable name="highlight_color" value="#2E303D66"/>
-		<variable name="highlight_color_full" value="#2E303D44"/>
+		<variable name="highlight_color" value="#B4BEFE3D"/>
+		<variable name="highlight_color_full" value="#B4BEFE2E"/>
 		<variable name="text" value="#CDD6F4"/>
 		<variable name="text_secondary" value="#A6ADC8"/>
 		<variable name="text_action" value="#CDD6F4"/>
@@ -279,7 +281,7 @@
 		<variable name="darktransparent" value="#181825BB"/>
 		<variable name="theme_style" value="Dark"/>
 		<variable name="theme_style_act" value="Default"/>
-		<variable name="groupitems_clr" value="#1D1E26"/>
+		<variable name="groupitems_clr" value="#1D1E26B8"/>
 		<variable name="actbar_color" value="#CDD6F4"/>
 		<variable name="neutral_light" value="#2E303D"/>
 		<variable name="text_dark" value="#A6ADC8"/>

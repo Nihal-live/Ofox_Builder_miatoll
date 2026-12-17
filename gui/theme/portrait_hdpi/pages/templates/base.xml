@@ -264,6 +264,12 @@
                 <condition var1="custom_bg" var2="1"/>
                 <placement x="0" y="0" w="%screen_w%" h="%screen_h%"/>
             </fill>
+            <!-- Soft scrim so titles and the status bar stay readable -->
+            <image>
+                <condition var1="custom_bg" var2="1"/>
+                <placement x="0" y="0"/>
+                <image resource="top_scrim"/>
+            </image>
         </template>
 
         <!-- Body (navbar+bg) -->
