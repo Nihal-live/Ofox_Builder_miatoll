@@ -348,6 +348,48 @@ bool TWPartitionManager::Disable_AVB2(bool Display_Info) {
 #endif
 }
 
+static void Fox_Disable_Data_Fsck(const std::string& fstab_path) {
+	FILE *fp = fopen(fstab_path.c_str(), "rt");
+	if (!fp) return;
+	std::string out;
+	char line[MAX_FSTAB_LINE_LENGTH];
+	bool changed = false;
+	while (fgets(line, sizeof(line), fp)) {
+		std::string s(line);
+		if (s.find("/data") != std::string::npos && s.find("check") != std::string::npos) {
+			size_t pos = 0;
+			while ((pos = s.find("check", pos)) != std::string::npos) {
+				bool left_ok = (pos == 0 || s[pos - 1] == ',' || s[pos - 1] == ' ' || s[pos - 1] == '\t');
+				size_t end = pos + 5;
+				bool right_ok = (end >= s.size() || s[end] == ',' || s[end] == '\n' || s[end] == '\r' || s[end] == ' ' || s[end] == '\t');
+				if (!left_ok || !right_ok) {
+					pos = end;
+					continue;
+				}
+				if (pos > 0 && s[pos - 1] == ',' && (end >= s.size() || s[end] != ',')) {
+					s.erase(pos - 1, 6); // ",check"
+				} else if (end < s.size() && s[end] == ',') {
+					s.erase(pos, 6); // "check,"
+				} else {
+					s.erase(pos, 5);
+				}
+				changed = true;
+				break;
+			}
+		}
+		out += s;
+	}
+	fclose(fp);
+	if (changed) {
+		fp = fopen(fstab_path.c_str(), "wt");
+		if (fp) {
+			fwrite(out.data(), 1, out.size(), fp);
+			fclose(fp);
+			LOGINFO("OrangeFox: skipped fsck check for /data in additional fstab\n");
+		}
+	}
+}
+
 int TWPartitionManager::Process_Fstab(string Fstab_Filename, bool Display_Error, bool recovery_mode) {
 	FILE *fstabFile;
 	char fstab_line[MAX_FSTAB_LINE_LENGTH];
@@ -413,47 +455,6 @@ int TWPartitionManager::Process_Fstab(string Fstab_Filename, bool Display_Error,
 		}
 		fclose(fstabFile);
 	}
-static void Fox_Disable_Data_Fsck(const std::string& fstab_path) {
-	FILE *fp = fopen(fstab_path.c_str(), "rt");
-	if (!fp) return;
-	std::string out;
-	char line[MAX_FSTAB_LINE_LENGTH];
-	bool changed = false;
-	while (fgets(line, sizeof(line), fp)) {
-		std::string s(line);
-		if (s.find("/data") != std::string::npos && s.find("check") != std::string::npos) {
-			size_t pos = 0;
-			while ((pos = s.find("check", pos)) != std::string::npos) {
-				bool left_ok = (pos == 0 || s[pos - 1] == ',' || s[pos - 1] == ' ' || s[pos - 1] == '\t');
-				size_t end = pos + 5;
-				bool right_ok = (end >= s.size() || s[end] == ',' || s[end] == '\n' || s[end] == '\r' || s[end] == ' ' || s[end] == '\t');
-				if (!left_ok || !right_ok) {
-					pos = end;
-					continue;
-				}
-				if (pos > 0 && s[pos - 1] == ',' && (end >= s.size() || s[end] != ',')) {
-					s.erase(pos - 1, 6); // ",check"
-				} else if (end < s.size() && s[end] == ',') {
-					s.erase(pos, 6); // "check,"
-				} else {
-					s.erase(pos, 5);
-				}
-				changed = true;
-				break;
-			}
-		}
-		out += s;
-	}
-	fclose(fp);
-	if (changed) {
-		fp = fopen(fstab_path.c_str(), "wt");
-		if (fp) {
-			fwrite(out.data(), 1, out.size(), fp);
-			fclose(fp);
-			LOGINFO("OrangeFox: skipped fsck check for /data in additional fstab\n");
-		}
-	}
-}
 
 	TWPartition *data = NULL;
 	TWPartition *meta = NULL;
