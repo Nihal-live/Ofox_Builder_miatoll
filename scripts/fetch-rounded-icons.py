@@ -252,9 +252,11 @@ def main() -> int:
     # Press highlight: a soft periwinkle glow instead of the old grey chip.
     rounded_rect_png(NAV_DIR / "nav_pill_hl.png", 200, 168, 36,
                      "#B4BEFE", alpha=51)
-    # Custom wallpaper placeholder (solid palette background). Overwrite this
-    # file with any 1080x2400 picture to skin the recovery.
-    rounded_rect_png(CUSTOM_DIR / "background.png", 1080, 2400, 0, "#181825")
+    # Custom wallpaper placeholder (solid palette background). Never overwrite
+    # an existing file: it may be the user's own picture.
+    wallpaper = CUSTOM_DIR / "background.png"
+    if not wallpaper.exists():
+        rounded_rect_png(wallpaper, 1080, 2400, 0, "#181825")
 
     if missing:
         print("\nmissing on lucide.dev:")

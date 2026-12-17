@@ -53,10 +53,41 @@ GUIFill::GUIFill(xml_node<>* node) : GUIObject(node)
 		return;
 	}
 
+	// Optional live opacity (0-100). Lets a slider dim an overlay without
+	// having to bake a new colour into the theme.
+	mAlphaVar = LoadAttrString(node, "alpha", "");
+	UpdateAlpha();
+
 	// Load the placement
 	LoadPlacement(FindNode(node, "placement"), &mRenderX, &mRenderY, &mRenderW, &mRenderH);
 
 	return;
+}
+
+void GUIFill::UpdateAlpha(void)
+{
+	if (mAlphaVar.empty())
+		return;
+
+	string value = mAlphaVar;
+	DataManager::GetValue(value, value);
+	if (value.empty())
+		return;
+
+	int percent = atoi(value.c_str());
+	if (percent < 0)
+		percent = 0;
+	else if (percent > 100)
+		percent = 100;
+
+	mColor.alpha = (unsigned char)((percent * 255 + 50) / 100);
+}
+
+int GUIFill::NotifyVarChange(const std::string& varName, const std::string& value)
+{
+	GUIObject::NotifyVarChange(varName, value);
+	UpdateAlpha();
+	return 0;
 }
 
 GUIFill::~GUIFill()

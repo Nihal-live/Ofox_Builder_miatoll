@@ -192,6 +192,10 @@
 					<icon res="boot_splash"/>
 					<action function="page">get_splash_info</action>
 				</listitem>
+				<listitem name="{@recovery_wallpaper}">
+					<icon res="image"/>
+					<action function="page">ext_custom_wallpaper</action>
+				</listitem>
 				<listitem name="{@keyboard_title}">
 					<icon res="keyboard"/>
 					<action function="page">ext_custom_key</action>
@@ -336,6 +340,55 @@
 			<action>
 				<touch key="back"/>
 				<action function="page">ext_custom</action>
+			</action>
+		</page>
+
+		<!-- Drop-in recovery wallpaper -->
+		<page name="ext_custom_wallpaper">
+			<template name="base"/>
+
+			<text style="text_ab_title">
+				<placement x="%col1_x_indent%" y="%ab_bc_y%"/>
+				<text>{@recovery_wallpaper}</text>
+			</text>
+
+			<text style="caption">
+				<placement x="%gl_text_x%" y="%row1_1_y%"/>
+				<text>{@wallpaper_dim}</text>
+			</text>
+
+			<slidervalue style="slidervalue">
+				<placement x="%slider_x%" y="%row1_2_y%" w="%slidervalue_w%"/>
+				<data variable="custom_bg_dim" min="0" max="90" showrange="0" showcurr="0" changeondrag="1"/>
+			</slidervalue>
+
+			<text style="caption">
+				<placement x="%gl_text_x%" y="%row3_2a_y%"/>
+				<text>{@wallpaper_mode}</text>
+			</text>
+
+			<listbox style="radiobox_group">
+				<placement x="0" y="%row3_3a_y%" w="%screen_w%" h="%options_list_num_group%"/>
+				<data name="custom_bg"/>
+				<listitem name="{@wallpaper_on}">1</listitem>
+				<listitem name="{@wallpaper_off}">0</listitem>
+			</listbox>
+
+			<text style="text_body1">
+				<placement x="%gl_text_x%" y="%row5_1_y%"/>
+				<text>{@wallpaper_hint}</text>
+			</text>
+
+			<template name="gestures"/>
+
+			<action>
+				<touch key="back"/>
+				<action function="page">ext_custom</action>
+			</action>
+
+			<action>
+				<touch key="home"/>
+				<action function="page">main</action>
 			</action>
 		</page>
 

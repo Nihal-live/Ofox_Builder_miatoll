@@ -296,10 +296,14 @@ public:
 	// Render - Render the full object to the GL surface
 	//  Return 0 on success, <0 on error
 	virtual int Render(void);
+	virtual int NotifyVarChange(const std::string& varName, const std::string& value);
 
 protected:
+	void UpdateAlpha(void);
+
 	COLOR mColor;
 	gr_surface mCircle;
+	std::string mAlphaVar; // optional 0-100 opacity from an XML variable
 };
 
 class GUIBattery : public GUIObject, public RenderObject

@@ -575,7 +575,9 @@
 		<!-- Colors -->
 		<variable name="transparent" value="#00000000"/>
 		<!-- 1 = show Default/Custom/background.png behind every page -->
-		<variable name="custom_bg" value="1"/>
+		<variable name="custom_bg" value="1" persist="1"/>
+		<!-- Wallpaper dimming, 0-90 percent -->
+		<variable name="custom_bg_dim" value="60" persist="1"/>
 		<variable name="text_success" value="#A6E3A1"/>
 		<variable name="text_fail" value="#F38BA8"/>
 		<variable name="warning" value="#FAB387"/>

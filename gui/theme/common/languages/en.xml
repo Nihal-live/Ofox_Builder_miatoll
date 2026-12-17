@@ -707,6 +707,12 @@
 		<string name="of">of</string>
 		
 		<string name="sph_sph">Splash</string>
+		<string name="recovery_wallpaper">Recovery wallpaper</string>
+		<string name="wallpaper_dim">Wallpaper dimming: %custom_bg_dim%%</string>
+		<string name="wallpaper_mode">Show wallpaper</string>
+		<string name="wallpaper_on">On</string>
+		<string name="wallpaper_off">Off</string>
+		<string name="wallpaper_hint">Replace images/Default/Custom/background.png (1080x2400) to change the picture.</string>
 		
 		<string name="real">real</string>
 		<string name="info">Information</string>

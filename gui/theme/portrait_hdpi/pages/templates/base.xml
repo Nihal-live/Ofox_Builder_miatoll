@@ -260,7 +260,7 @@
                 <placement x="0" y="0"/>
                 <image resource="custom_bg"/>
             </image>
-            <fill color="#18182599">
+            <fill color="#181825" alpha="%custom_bg_dim%">
                 <condition var1="custom_bg" var2="1"/>
                 <placement x="0" y="0" w="%screen_w%" h="%screen_h%"/>
             </fill>
