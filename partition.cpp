@@ -3275,11 +3275,13 @@ bool TWPartition::Update_Size(bool Display_Error) {
 			        Backup_Size = 0;
 			        LOGINFO("Skipping data backup size calculation until decryption.\n");
 			} else {
-			        Used = backup_exclusions.Get_Folder_Size(Mount_Point);
+			        // Use statfs values instead of recursively scanning /data; the full
+			        // scan blocks the UI for several seconds on large partitions.
+			        Used = Size - Free;
 			        Backup_Size = Used;
 			        int bak = (int)(Used / 1048576LLU);
 			        int fre = (int)(Free / 1048576LLU);
-			        LOGINFO("Data backup size is %iMB, free: %iMB.\n", bak, fre);
+			        LOGINFO("Data backup size is %iMB, free: %iMB (statfs estimate).\n", bak, fre);
 			}
 		} else {
 			if (!Was_Already_Mounted)
