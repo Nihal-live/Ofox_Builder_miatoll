@@ -160,9 +160,10 @@ int GUINavPill::Update(void)
 	if (!isConditionTrue() || !mAnimating)
 		return 0;
 
-	// Eased horizontal lerp: 25% of the remaining distance each tick.
-	float delta = ((float)mTargetX - mCurX) * 0.25f;
-	if (fabsf(delta) < 0.75f) {
+	// Eased horizontal lerp: covers most of the distance in ~8 frames, then
+	// settles. Rapid tab changes simply retarget the same spring.
+	float delta = ((float)mTargetX - mCurX) * 0.28f;
+	if (fabsf(delta) < 0.5f) {
 		mCurX = (float)mTargetX;
 		mAnimating = false;
 		mPrevIndex = mIndex;

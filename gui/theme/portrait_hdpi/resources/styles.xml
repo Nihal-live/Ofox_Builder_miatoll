@@ -2,7 +2,7 @@
 <recovery>
 	<styles>
 		<style name="nav_panel">
-			<font resource="Secondary-navbar" color="%accent%"/>
+			<font resource="Secondary-navbar" color="#FFFFFF"/>
 		</style>
 		<style name="nav_panel_d">
 			<font resource="Secondary-navbar" color="%text_dark%"/>
@@ -355,19 +355,19 @@
 		<style name="battery">
 			<dynamic dx="4" dy="8" dw="18" dh="32"
 					 img="battery_p" imgLow="battery_low_p"/>
-			<font resource="status" color="%text_status%" colorLow="#FFA244" padding="28"/>
+			<font resource="status" color="%text_status%" colorLow="#FAB387" padding="28"/>
 			<charging img="bolt" x="26" y="10"/>
 		</style>
 		<style name="battery_circle">
 			<states 100="battery100" 75="battery75" 50="battery50"
 				    25="battery25" 15="battery15" c15="battery15_good" 5="battery5"/>
 			<charging img="bolt" x="13" y="12"/>
-			<font resource="status" color="%text_status%" colorLow="#FFA244" padding="16"/>
+			<font resource="status" color="%text_status%" colorLow="#FAB387" padding="16"/>
 		</style>
 		<style name="battery_style_2">
 			<states 100="battery_android_full" 90="battery_android_6" 75="battery_android_5" 50="battery_android_4"
 			25="battery_android_3" 15="battery_android_2" c15="battery_android_1" 5="battery_android_alert"/>
-			<font resource="status" color="%text_status%" colorLow="#FFA244" padding="10"/>
+			<font resource="status" color="%text_status%" colorLow="#FAB387" padding="10"/>
 			<charging img="bolt" x="-20" y="5"/>
 		</style>
 	</styles>

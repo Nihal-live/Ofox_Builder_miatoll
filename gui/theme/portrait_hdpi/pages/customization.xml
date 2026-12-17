@@ -1161,8 +1161,8 @@
 				<action function="set">theme_style_tmp=Cream</action>
 				<action function="set">theme_style_act_tmp=Black</action>
 				<action function="set">theme_accent_tmp=Fox</action>
-				<action function="set">theme_accent_light_tmp=#D86100</action>
-				<action function="set">theme_accent_dark_tmp=#ED6F02</action>
+				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
+				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
 			</button>
 
 			<image>
@@ -1184,8 +1184,8 @@
 				<action function="set">theme_style_tmp=Dark</action>
 				<action function="set">theme_style_act_tmp=Gray</action>
 				<action function="set">theme_accent_tmp=Black</action>
-				<action function="set">theme_accent_light_tmp=#D86100</action>
-				<action function="set">theme_accent_dark_tmp=#ED6F02</action>
+				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
+				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
 			</button>
 
 			<image>
@@ -1294,8 +1294,8 @@
 				<placement x="%ws_cards_x1%" y="%ws_cards_y3%" placement="4"/>
 				<image resource="accent_fox"/>
 				<action function="set">theme_accent_tmp=Fox</action>
-				<action function="set">theme_accent_light_tmp=#D86100</action>
-				<action function="set">theme_accent_dark_tmp=#ED6F02</action>
+				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
+				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
 			</button>
 			
 			<image>

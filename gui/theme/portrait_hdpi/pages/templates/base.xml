@@ -253,20 +253,36 @@
 			<template name="navbar_back_classic"/>
 		</template>
         
+        <!-- Drop-in wallpaper: replace images/Default/Custom/background.png -->
+        <template name="custom_wallpaper">
+            <image>
+                <condition var1="custom_bg" var2="1"/>
+                <placement x="0" y="0"/>
+                <image resource="custom_bg"/>
+            </image>
+            <fill color="#18182599">
+                <condition var1="custom_bg" var2="1"/>
+                <placement x="0" y="0" w="%screen_w%" h="%screen_h%"/>
+            </fill>
+        </template>
+
         <!-- Body (navbar+bg) -->
         <template name="body">
 			<background color="%background%"/>
+			<template name="custom_wallpaper"/>
 			<template name="keys"/>
 			<template name="navbar"/>
 		</template>
 		
 		<template name="body_nav">
 			<background color="%background%"/>
+			<template name="custom_wallpaper"/>
 			<template name="keys"/>
 		</template>
 		
 		<template name="body_key">
 			<background color="%background%"/>
+			<template name="custom_wallpaper"/>
 			<template name="keys"/>
 			<template name="keyboardtemplate"/>
 			<template name="navbar_home"/>
@@ -276,6 +292,7 @@
 		
 		<template name="body_num">
 			<background color="%background%"/>
+			<template name="custom_wallpaper"/>
 			<template name="keys"/>
 			<template name="keyboardnum"/>
 			<template name="navbar_home"/>
@@ -314,6 +331,7 @@
 
 		<template name="body_ct">
 			<background color="%background%"/>
+			<template name="custom_wallpaper"/>
 			<template name="keys"/>
 			<template name="statusbarinfo"/>
 		</template>

@@ -8,6 +8,8 @@
 	</mousecursor>
 
 	<resources>
+        <!-- Drop-in wallpaper: replace Default/Custom/background.png (1080x2400) -->
+        <image name="custom_bg" filename="Default/Custom/background" retainaspect="1"/>
         <!-- Mouse cursor -->
         <image name="cursor" filename="Default/Other/cursor" retainaspect="1"/>
 
@@ -71,8 +73,8 @@
 		<image name="style_gray" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#202124"/>
 		<image name="style_light" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#FFFFFF"/>
 		<!-- Brand themes-->
-		<image name="style_cream" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#F9F1E7"/>
-		<image name="style_dark" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#271F17"/>
+		<image name="style_cream" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#1D1E26"/>
+		<image name="style_dark" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#2E303D"/>
 
 		<image name="style_apply" filename="SVG/Workshop/apply.svg" retainaspect="1" tint="#FFFFFF"/>
 		<image name="style_apply_black" filename="SVG/Workshop/apply.svg" retainaspect="1" tint="#000000"/>

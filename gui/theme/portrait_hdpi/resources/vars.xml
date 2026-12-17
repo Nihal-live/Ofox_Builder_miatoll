@@ -574,11 +574,13 @@
 		
 		<!-- Colors -->
 		<variable name="transparent" value="#00000000"/>
-		<variable name="text_success" value="#68B60B"/>
-		<variable name="text_fail" value="#FF0101"/>
-		<variable name="warning" value="#FF6600"/>
-		<variable name="error" value="#FF0000"/>
-		<variable name="unactive_title" value="#80868B"/>
+		<!-- 1 = show Default/Custom/background.png behind every page -->
+		<variable name="custom_bg" value="1"/>
+		<variable name="text_success" value="#A6E3A1"/>
+		<variable name="text_fail" value="#F38BA8"/>
+		<variable name="warning" value="#FAB387"/>
+		<variable name="error" value="#F38BA8"/>
+		<variable name="unactive_title" value="#7F849C"/>
 		<variable name="highlight" value="%accent%"/>
 		
 		<!-- Centered title with icon (for decryption and setup wizard) -->
