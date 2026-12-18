@@ -575,8 +575,10 @@
 		
 		<!-- Colors -->
 		<variable name="transparent" value="#00000000"/>
-		<!-- 1 = show Default/Custom/background.png behind every page -->
-		<variable name="custom_bg" value="1" persist="1"/>
+		<!-- 1 = show Default/Custom/background.png behind every page.
+		     Off by default: a full-screen wallpaper costs a blit on every
+		     frame, so it stays opt-in (Settings > Recovery wallpaper). -->
+		<variable name="wallpaper_on" value="0" persist="1"/>
 		<!-- Wallpaper dimming, 0-90 percent -->
 		<variable name="custom_bg_dim" value="60" persist="1"/>
 		<variable name="text_success" value="#A6E3A1"/>

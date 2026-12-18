@@ -72,8 +72,8 @@ static TWAtomicInt gForceRender;
 // Short page-entry fade: the new page rises out of the theme background. It
 // also gives page switches a smoother feel without cross-fading two pages.
 static int gPageFadeFrames = 0;
-static const int PAGE_FADE_FRAMES = 8;
-static const int PAGE_FADE_ALPHA = 132;
+static const int PAGE_FADE_FRAMES = 6;
+static const int PAGE_FADE_ALPHA = 96;
 blanktimer blankTimer;
 int ors_read_fd = -1;
 static FILE* orsout = NULL;
@@ -732,6 +732,12 @@ static void loopTimer(int input_timeout_ms)
 
 static void beginPageFade(void)
 {
+	// Skip decorative transitions while an operation (backup, flash, wipe)
+	// is running: keep every frame available for the progress UI.
+	if (!DataManager::GetStrValue("tw_operation").empty()) {
+		gPageFadeFrames = 0;
+		return;
+	}
 	gPageFadeFrames = PAGE_FADE_FRAMES;
 }
 

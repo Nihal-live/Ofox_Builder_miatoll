@@ -112,7 +112,7 @@ int GUIImage::SetRenderPos(int x, int y, int w, int h)
 // Remember the tab the user came from so the capsule can glide across a page
 // boundary instead of snapping to the new tab.
 static int gLastNavPanelIndex = 0;
-static const int NAV_ANIM_FRAMES = 9;
+static const int NAV_ANIM_FRAMES = 7;
 
 GUINavPill::GUINavPill(xml_node<>* node) : GUIImage(node)
 {

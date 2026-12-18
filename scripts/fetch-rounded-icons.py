@@ -218,7 +218,7 @@ def write_png_icon(name: str, lucide: str) -> bool:
 
 def rounded_rect_png(dest: Path, w: int, h: int, radius: int,
                      fill: str, outline: str | None = None,
-                     alpha: int = 255) -> None:
+                     alpha: int = 255, opaque: bool = False) -> None:
     scale = 4
     img = Image.new("RGBA", (w * scale, h * scale), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -232,6 +232,10 @@ def rounded_rect_png(dest: Path, w: int, h: int, radius: int,
     if alpha != 255:
         a = img.getchannel("A").point(lambda p: p * alpha // 255)
         img.putalpha(a)
+    if opaque:
+        # RGB (not RGBA) lets gr_blit skip per-pixel alpha blending, which
+        # matters for a full-screen wallpaper.
+        img = img.convert("RGB")
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.save(dest)
     print(f"png  {dest.relative_to(IMAGES)}  ({w}x{h})")
@@ -249,6 +253,10 @@ def vertical_fade_png(dest: Path, w: int, h: int, color: str = "#181825",
         a = start_alpha + (end_alpha - start_alpha) * y // max(1, h - 1)
         for x in range(w):
             px[x, y] = (r, g, b, a)
+    if opaque:
+        # RGB (not RGBA) lets gr_blit skip per-pixel alpha blending, which
+        # matters for a full-screen wallpaper.
+        img = img.convert("RGB")
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.save(dest)
     print(f"png  {dest.relative_to(IMAGES)}  ({w}x{h})")
@@ -276,7 +284,7 @@ def main() -> int:
     # an existing file: it may be the user's own picture.
     wallpaper = CUSTOM_DIR / "background.png"
     if not wallpaper.exists():
-        rounded_rect_png(wallpaper, 1080, 2400, 0, "#181825")
+        rounded_rect_png(wallpaper, 1080, 2400, 0, "#181825", opaque=True)
 
     if missing:
         print("\nmissing on lucide.dev:")

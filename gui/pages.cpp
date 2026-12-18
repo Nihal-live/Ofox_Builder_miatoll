@@ -560,11 +560,62 @@ bool Page::ProcessNode(xml_node<>* page, std::vector<xml_node<>*> *templates, in
 	return true;
 }
 
+// Paint the optional drop-in wallpaper as a real page background. Drawing it
+// here (instead of as a page object) guarantees that it can never sit on top
+// of lists, cards or text, whatever order the page XML uses.
+static bool RenderWallpaper(void)
+{
+	const ResourceManager* res = PageManager::GetResources();
+	if (!res)
+		return false;
+
+	ImageResource* bg = res->FindImage("custom_bg");
+	if (!bg || !bg->GetResource())
+		return false;
+
+	// Opaque base first: covers any area the picture does not reach and
+	// guarantees the frame is fully repainted.
+	gr_color(0x18, 0x18, 0x25, 255);
+	gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+
+	// Never process pixels that are off-screen (a huge user picture would
+	// otherwise cost a lot of time and memory during every frame).
+	int w = std::min((int)bg->GetWidth(), gr_fb_width());
+	int h = std::min((int)bg->GetHeight(), gr_fb_height());
+	gr_blit(bg->GetResource(), 0, 0, w, h, 0, 0);
+
+	int dim = DataManager::GetIntValue("custom_bg_dim");
+	if (dim < 0)
+		dim = 0;
+	else if (dim > 100)
+		dim = 100;
+	if (dim > 0) {
+		gr_color(0x18, 0x18, 0x25, (unsigned char)((dim * 255 + 50) / 100));
+		gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+	}
+
+	// Soft top scrim keeps the status bar and titles readable on bright images.
+	ImageResource* scrim = res->FindImage("top_scrim");
+	if (scrim && scrim->GetResource())
+		gr_blit(scrim->GetResource(), 0, 0, scrim->GetWidth(), scrim->GetHeight(), 0, 0);
+
+	return true;
+}
+
 int Page::Render(void)
 {
-	// Render background
-	gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
-	gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+	// Wallpaper first, then a translucent page tint if the page asks for one.
+	bool wallpaper = false;
+	if (DataManager::GetIntValue("wallpaper_on") == 1)
+		wallpaper = RenderWallpaper();
+
+	if (!wallpaper) {
+		gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
+		gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+	} else if (mBackground.alpha > 0 && mBackground.alpha < 255) {
+		gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
+		gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+	}
 
 	// Render remaining objects
 	std::vector<RenderObject*>::iterator iter;

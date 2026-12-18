@@ -369,7 +369,7 @@
 
 			<listbox style="radiobox_group">
 				<placement x="0" y="%row3_3a_y%" w="%screen_w%" h="%options_list_num_group%"/>
-				<data name="custom_bg"/>
+				<data name="wallpaper_on"/>
 				<listitem name="{@wallpaper_on}">1</listitem>
 				<listitem name="{@wallpaper_off}">0</listitem>
 			</listbox>
