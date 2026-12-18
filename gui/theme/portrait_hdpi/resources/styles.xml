@@ -312,7 +312,7 @@
 		</style>
 		
 		<style name="slider_action">
-			<resource base="slider_classic" used="slider_used" touch="handle_h_classic"/>
+			<resource base="slider_classic" used="slider_action_used" touch="handle_h_classic"/>
 		</style>
 		
 		<style name="console">

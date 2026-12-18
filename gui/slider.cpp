@@ -144,9 +144,21 @@ int GUISlider::Render(void)
 	// Draw the slider
 	gr_blit(sSlider->GetResource(), 0, 0, mRenderW, mRenderH, mRenderX, mRenderY);
 
-	// Draw the used
+	// Draw the used. Never ask the texture for more pixels than it owns: a
+	// smaller "used" image than the track used to make gr_blit read past the
+	// end of the surface, which crashed recovery while dragging the slider.
 	if (sSliderUsed && sSliderUsed->GetResource() && sCurTouchX > mRenderX)
-		gr_blit(sSliderUsed->GetResource(), 0, 0, sCurTouchX - mRenderX, mRenderH, mRenderX, mRenderY);
+	{
+		int usedW = sCurTouchX - mRenderX;
+		int usedH = mRenderH;
+		int imgW = (int)sSliderUsed->GetWidth();
+		int imgH = (int)sSliderUsed->GetHeight();
+		if (usedW > imgW)
+			usedW = imgW;
+		if (usedH > imgH)
+			usedH = imgH;
+		gr_blit(sSliderUsed->GetResource(), 0, 0, usedW, usedH, mRenderX, mRenderY);
+	}
 
 	// Draw the touch icon
 	if (sTouch && sTouch->GetResource())
