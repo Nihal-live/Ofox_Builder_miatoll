@@ -261,6 +261,7 @@
 		<variable name="linecolor" value="#3A3B4866"/>
 		<variable name="darktransparent" value="#181825BB"/>
 		<variable name="theme_style" value="Gray"/>
+		<variable name="wallpaper_scrim" value="1"/>
 		<variable name="theme_style_act" value="Default"/>
 		<variable name="groupitems_clr" value="#1D1E26B8"/>
 		<variable name="actbar_color" value="#CDD6F4"/>

@@ -595,9 +595,12 @@ static bool RenderWallpaper(void)
 	}
 
 	// Soft top scrim keeps the status bar and titles readable on bright images.
-	ImageResource* scrim = res->FindImage("top_scrim");
-	if (scrim && scrim->GetResource())
-		gr_blit(scrim->GetResource(), 0, 0, scrim->GetWidth(), scrim->GetHeight(), 0, 0);
+	// Light themes use dark text, so the dark scrim would work against them.
+	if (DataManager::GetIntValue("wallpaper_scrim") != 0) {
+		ImageResource* scrim = res->FindImage("top_scrim");
+		if (scrim && scrim->GetResource())
+			gr_blit(scrim->GetResource(), 0, 0, scrim->GetWidth(), scrim->GetHeight(), 0, 0);
+	}
 
 	return true;
 }

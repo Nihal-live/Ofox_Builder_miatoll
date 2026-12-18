@@ -47,6 +47,6 @@
 	</include>
 	<variables>
 		<variable name="magisk_ver" value="25.2"/>
-		<variable name="fox_theme_version" value="1.2"/>
+		<variable name="fox_theme_version" value="2.1"/>
 	</variables>
 </recovery>
