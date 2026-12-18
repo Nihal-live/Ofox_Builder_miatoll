@@ -42,8 +42,9 @@ OF_SPLASH_MAX_SIZE := 130
 # ensure that /sdcard is bind-unmounted before f2fs data repair or format (required for FBE v1)
 OF_UNBIND_SDCARD_F2FS := 1
 
-# dispense with flashlight on both variants
-OF_FLASHLIGHT_ENABLE := 0
+# Torch. Both atoll variants expose led:torch_0 / led:switch_0, which
+# OrangeFox auto-detects when these paths are left empty.
+OF_FLASHLIGHT_ENABLE := 1
 
 # FBEv2
 ifeq ($(FOX_VARIANT),FBEv2)
