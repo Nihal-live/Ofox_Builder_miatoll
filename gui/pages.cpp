@@ -604,17 +604,15 @@ static bool RenderWallpaper(void)
 
 int Page::Render(void)
 {
-	// Wallpaper first, then a translucent page tint if the page asks for one.
-	bool wallpaper = false;
-	if (DataManager::GetIntValue("wallpaper_on") == 1)
-		wallpaper = RenderWallpaper();
-
-	if (!wallpaper) {
-		gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
-		gr_fill(0, 0, gr_fb_width(), gr_fb_height());
-	} else if (mBackground.alpha > 0 && mBackground.alpha < 255) {
-		gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
-		gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+	// Fully transparent pages are overlays/dialogs: keep whatever the page
+	// underneath already painted, otherwise the wallpaper would wipe it.
+	if (mBackground.alpha != 0) {
+		// Wallpaper first, then a translucent page tint if the page asks for one.
+		bool wallpaper = (DataManager::GetIntValue("wallpaper_on") == 1) && RenderWallpaper();
+		if (!wallpaper || mBackground.alpha < 255) {
+			gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
+			gr_fill(0, 0, gr_fb_width(), gr_fb_height());
+		}
 	}
 
 	// Render remaining objects
