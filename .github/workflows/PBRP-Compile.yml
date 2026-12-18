@@ -665,6 +665,7 @@ jobs:
         name: pbrp-recovery-ccache-${{ github.run_id }}
         path: ${{ env.RECOVERY_CCACHE_DIR }}/
         if-no-files-found: error
+        include-hidden-files: true
         retention-days: 1
         compression-level: 0
 
