@@ -316,7 +316,7 @@ int GUISliderValue::Render(void)
 	uint32_t sliderX = mLineX + (mValuePct*(mLineW - mSliderW))/100;
 	if (mUsedImage && mUsedImage->GetResource() && sliderX > mLineX)
 	{
-		int usedW = (int)sliderX - mLineX + (mSliderW / 2);
+		int usedW = (int)sliderX - mLineX + mSliderW;
 		if (usedW > mLineW)
 			usedW = mLineW;
 		gr_blit(mUsedImage->GetResource(), 0, 0, usedW, mLineH, mLineX, mLineY);
