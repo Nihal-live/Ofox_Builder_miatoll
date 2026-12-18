@@ -205,14 +205,14 @@ def write_icons() -> list[str]:
 def write_png_icon(name: str, lucide: str) -> bool:
     if cairosvg is None:
         raise SystemExit("cairosvg is required to rasterise the nav tab icons")
-    svg = rounded_svg(lucide, 60, 60)
+    svg = rounded_svg(lucide, 72, 72)
     if svg is None:
         print(f"skip nav png {name} (missing {lucide})")
         return False
     dest = NAV_DIR / name
     dest.parent.mkdir(parents=True, exist_ok=True)
     cairosvg.svg2png(bytestring=svg.encode(), write_to=str(dest))
-    print(f"png  {dest.relative_to(IMAGES)}  <- {lucide}.svg (60x60)")
+    print(f"png  {dest.relative_to(IMAGES)}  <- {lucide}.svg (72x72)")
     return True
 
 
@@ -253,10 +253,7 @@ def vertical_fade_png(dest: Path, w: int, h: int, color: str = "#181825",
         a = start_alpha + (end_alpha - start_alpha) * y // max(1, h - 1)
         for x in range(w):
             px[x, y] = (r, g, b, a)
-    if opaque:
-        # RGB (not RGBA) lets gr_blit skip per-pixel alpha blending, which
-        # matters for a full-screen wallpaper.
-        img = img.convert("RGB")
+    # Keep RGBA so the fade blends correctly over any wallpaper.
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.save(dest)
     print(f"png  {dest.relative_to(IMAGES)}  ({w}x{h})")

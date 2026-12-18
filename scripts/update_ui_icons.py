@@ -169,7 +169,7 @@ def generate_active_pill(output_path, width=192, height=96, fill_color="#2E303D"
     return False
 
 def main():
-    theme_dir = Path("/data/data/com.termux/files/home/ofox_11/gui/theme/portrait_hdpi")
+    theme_dir = Path(__file__).resolve().parents[1] / "gui/theme/portrait_hdpi"
     svg_dir = theme_dir / "images" / "SVG" / "Icons"
     navpanel_dir = theme_dir / "images" / "Default" / "NavPanel"
 
@@ -197,6 +197,15 @@ def main():
     print("\n=== Generating pill dock & active pill ===")
     generate_pill_dock(navpanel_dir / "nav_pill_dock.png")
     generate_active_pill(navpanel_dir / "nav_pill_active.png")
+
+    # Keep every built-in nav asset available at the same 72px icon scale.
+    extra_icons = {"nav_files.png": "folder", "nav_wipe.png": "eraser", "nav_backup.png": "archive", "nav_menu.png": "settings"}
+    for output_name, lucide_name in extra_icons.items():
+        svg_path = svg_dir / f"{lucide_name}.svg"
+        if download_svg(lucide_name, svg_dir) and svg_path.exists():
+            if convert_svg_to_png(svg_path, navpanel_dir / output_name, TARGET_SIZE):
+                add_white_stroke(navpanel_dir / output_name, TARGET_SIZE)
+                print(f"  ✓ Converted {lucide_name}.svg -> {output_name}")
 
     print("\n=== Done ===")
 

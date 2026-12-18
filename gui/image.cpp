@@ -112,7 +112,6 @@ int GUIImage::SetRenderPos(int x, int y, int w, int h)
 // Remember the tab the user came from so the capsule can glide across a page
 // boundary instead of snapping to the new tab.
 static int gLastNavPanelIndex = 0;
-static const int NAV_ANIM_FRAMES = 7;
 
 GUINavPill::GUINavPill(xml_node<>* node) : GUIImage(node)
 {
@@ -167,16 +166,14 @@ int GUINavPill::Update(void)
 	if (!isConditionTrue() || !mAnimating)
 		return 0;
 
-	// Cubic ease-out over a fixed frame count: quick departure, soft landing,
-	// and no overshoot when tabs are tapped rapidly.
-	if (++mAnimFrame >= NAV_ANIM_FRAMES) {
+	// Smooth 0.25 lerp: no frame-rate-sized jumps and no overshoot.
+	float delta = (float)mTargetX - mCurX;
+	if (fabsf(delta) < 1.0f) {
 		mCurX = (float)mTargetX;
 		mAnimating = false;
 		mPrevIndex = mIndex;
 	} else {
-		float t = (float)mAnimFrame / (float)NAV_ANIM_FRAMES;
-		float inv = 1.0f - t;
-		mCurX = mStartX + ((float)mTargetX - mStartX) * (1.0f - inv * inv * inv);
+		mCurX += delta * 0.25f;
 	}
 
 	int x = (int)lroundf(mCurX);

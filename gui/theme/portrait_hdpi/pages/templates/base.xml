@@ -147,13 +147,13 @@
 			
 			<button style="nav_panel_btn">
 				<condition var1="nav_panel_id" var2="0"/>
-				<placement x="%nav_item_1%" y="%nav_item_y%" placement="4"/>
+				<placement x="%nav_item_1%" y="%nav_item_y%" w="%nav_item_w%" h="%nav_panel_h%" placement="4"/>
 				<action function="page">menu</action>
 			</button>
 			
 			<button style="nav_panel_btn">
 				<condition var1="nav_panel_id" op="!=" var2="0"/>
-				<placement x="%nav_item_1%" y="%nav_item_y%" placement="4"/>
+				<placement x="%nav_item_1%" y="%nav_item_y%" w="%nav_item_w%" h="%nav_panel_h%" placement="4"/>
 				<action function="page">filemanagerlist</action>
 			</button>
 			
@@ -182,7 +182,7 @@
 			</text>
 			
 			<button style="nav_panel_btn">
-				<placement x="%nav_item_2%" y="%nav_item_y%" placement="4"/>
+				<placement x="%nav_item_2%" y="%nav_item_y%" w="%nav_item_w%" h="%nav_panel_h%" placement="4"/>
 				<condition var1="nav_panel_id" op="!=" var2="1"/>
 				<action function="page">restore</action>
 			</button>
@@ -213,7 +213,7 @@
 			
 			<button style="nav_panel_btn">
 				<condition var1="nav_panel_id" op="!=" var2="2"/>
-				<placement x="%nav_item_3%" y="%nav_item_y%" placement="4"/>
+				<placement x="%nav_item_3%" y="%nav_item_y%" w="%nav_item_w%" h="%nav_panel_h%" placement="4"/>
 				<action function="page">wipe</action>
 			</button>
 			
@@ -243,7 +243,7 @@
 			
 			<button style="nav_panel_btn">
 				<condition var1="nav_panel_id" op="!=" var2="3"/>
-				<placement x="%nav_item_4%" y="%nav_item_y%" placement="4"/>
+				<placement x="%nav_item_4%" y="%nav_item_y%" w="%nav_item_w%" h="%nav_panel_h%" placement="4"/>
 				<action function="page">advanced</action>
 			</button>
 
