@@ -328,7 +328,7 @@
 			<font resource="body1" color="%text%"/>
 		</style>	
 		<style name="slidervalue">
-			<resource background="slider_used" handle="handle" handlehover="handle_h"/>
+			<resource background="slider_track" used="slider_used" handle="handle" handlehover="handle_h"/>
 			<font resource="caption" color="%text%"/>
 			<colors line="%text_dark%" slider="%accent%"/>
 			<dimensions lineh="%slidervalue_lineh%" linepadding="%slidervalue_padding%" sliderw="%slidervalue_sliderw%" sliderh="%slidervalue_sliderh%"/>

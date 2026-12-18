@@ -1374,6 +1374,7 @@ protected:
 	int mLineW;
 	bool mDragging;
 	ImageResource *mBackgroundImage;
+	ImageResource *mUsedImage;
 	ImageResource *mHandleImage;
 	ImageResource *mHandleHoverImage;
 };

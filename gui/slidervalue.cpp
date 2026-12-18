@@ -68,6 +68,7 @@ GUISliderValue::GUISliderValue(xml_node<>* node) : GUIObject(node)
 	mChangeOnDrag = false;
 	mRendered = false;
 	mBackgroundImage = NULL;
+	mUsedImage = NULL;
 	mHandleImage = NULL;
 	mHandleHoverImage = NULL;
 	mDragging = false;
@@ -113,6 +114,7 @@ GUISliderValue::GUISliderValue(xml_node<>* node) : GUIObject(node)
 	if (child)
 	{
 		mBackgroundImage = LoadAttrImage(child, "background");
+		mUsedImage = LoadAttrImage(child, "used");
 		mHandleImage = LoadAttrImage(child, "handle");
 		mHandleHoverImage = LoadAttrImage(child, "handlehover");
 	}
@@ -310,8 +312,15 @@ int GUISliderValue::Render(void)
 		gr_fill(mLineX, mLineY, mLineW, mLineH);
 	}
 
-	// slider
+	// value portion of the track (rainbow) up to the handle
 	uint32_t sliderX = mLineX + (mValuePct*(mLineW - mSliderW))/100;
+	if (mUsedImage && mUsedImage->GetResource() && sliderX > mLineX)
+	{
+		int usedW = (int)sliderX - mLineX + (mSliderW / 2);
+		if (usedW > mLineW)
+			usedW = mLineW;
+		gr_blit(mUsedImage->GetResource(), 0, 0, usedW, mLineH, mLineX, mLineY);
+	}
 
 	if (mHandleImage && mHandleImage->GetResource())
 	{
