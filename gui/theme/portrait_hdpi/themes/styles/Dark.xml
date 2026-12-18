@@ -148,10 +148,10 @@
 		<image name="actionbar_flash" filename="SVG/ActionBar/flashlight_off.svg" retainaspect="1" tint="#CDD6F4" scale="2.75"/>
 		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#B4BEFE" scale="2.75"/>
 		<image name="actionbar_reset" filename="SVG/ActionBar/reset.svg" retainaspect="1" tint="#CDD6F4"/>
-		<image name="actionbar_settings" filename="SVG/ActionBar/settings.svg" retainaspect="1" tint="#CDD6F4"/>
+		<image name="actionbar_settings" resource="nav_settings" tint="#CDD6F4"/>
 		<image name="actionbar_sort" filename="SVG/ActionBar/sort.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_power_off" filename="SVG/ActionBar/power_off.svg" retainaspect="1" tint="#CDD6F4"/>
-		<image name="actionbar_storage" filename="SVG/ActionBar/storage.svg" retainaspect="1" tint="#CDD6F4"/>
+		<image name="actionbar_storage" resource="nav_hard_drive" tint="#CDD6F4"/>
 		<image name="actionbar_search" filename="SVG/ActionBar/search.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_menu" filename="SVG/ActionBar/menu.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_help" filename="SVG/Icons/help.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
@@ -173,10 +173,10 @@
 		<image name="terminal" filename="SVG/Icons/terminal.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="restart" filename="SVG/Icons/restart.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="devices" filename="SVG/Icons/devices.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
-		<image name="hard_disk" filename="SVG/Icons/hard_disk.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
+		<image name="hard_disk" resource="nav_hard_drive" tint="#CDD6F4"/>
 		<image name="key" filename="SVG/Icons/key.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
-		<image name="files" filename="SVG/Icons/files.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
-		<image name="archive" filename="SVG/Icons/archive.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
+		<image name="files" resource="nav_folder" tint="#CDD6F4"/>
+		<image name="archive" resource="nav_archive" tint="#CDD6F4"/>
 		<image name="unarchive" filename="SVG/Icons/unarchive.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="kernelsu" filename="SVG/Icons/kernelsu.svg" retainaspect="1" tint="#CDD6F4" scale="2.00"/>
 		<image name="android" filename="SVG/Icons/apatch.svg" retainaspect="1" tint="#CDD6F4" scale="2.00"/>
@@ -198,7 +198,7 @@
 		<image name="drive_file_move" filename="SVG/Icons/drive_file_move.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="shield_toggle" filename="SVG/Icons/shield_toggle.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="home_repair_service" filename="SVG/Icons/home_repair_service.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
-		<image name="delete" filename="SVG/Icons/delete.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
+		<image name="delete" resource="nav_trash" tint="#CDD6F4"/>
 		<image name="edit" filename="SVG/Icons/edit.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="floppy" filename="SVG/Icons/floppy.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
 		<image name="text_snippet" filename="SVG/Icons/text_snippet.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>
@@ -223,6 +223,7 @@
 		<image name="folder_managed" filename="SVG/Icons/folder_managed.svg" retainaspect="1" scale="3.25" tint="#CDD6F4"/>
 		<image name="dialpad" filename="SVG/Icons/dialpad.svg" retainaspect="1" scale="3.25" tint="#CDD6F4"/>
 		<image name="pattern" filename="SVG/Icons/pattern.svg" retainaspect="1" scale="3.25" tint="#CDD6F4"/>
+		<image name="chevron_right" resource="nav_chevron_right" tint="#CDD6F4"/>
 
 		<!-- Custom icons -->
 		<image name="fox" filename="SVG/Icons/fox.svg" retainaspect="1" tint="#CDD6F4" scale="3.25"/>

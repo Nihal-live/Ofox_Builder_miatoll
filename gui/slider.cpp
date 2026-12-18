@@ -194,6 +194,8 @@ int GUISlider::Update(void)
 			sCurTouchX = sTargetTouchX;
 			sAnimating = false;
 		} else {
+			// Continuous eased horizontal lerp: dragging tracks quickly, while
+			// release/cancel smoothly settles back to the track start.
 			int step = (int)(delta * (sDragging ? 0.5f : 0.25f));
 			if (step == 0)
 				step = (delta > 0) ? 1 : -1;

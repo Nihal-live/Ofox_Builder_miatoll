@@ -1,0 +1,118 @@
+name: OrangeFox compile
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_branch:
+        description: 'OrangeFox manifest branch'
+        required: true
+        default: '12.1'
+        type: choice
+        options: ['12.1', '11.0']
+      device_tree:
+        description: 'Device tree repository'
+        required: true
+      device_tree_branch:
+        description: 'Device tree branch'
+        required: true
+        default: 'main'
+      device_path:
+        description: 'Device path'
+        required: true
+        default: 'device/xiaomi/miatoll'
+      build_target:
+        description: 'Build target'
+        required: true
+        default: 'recovery'
+        type: choice
+        options: ['boot', 'recovery', 'vendorboot']
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc || true
+          sudo apt-get clean
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git git-lfs openjdk-11-jdk python3 python3-pip
+
+      - name: Sync OrangeFox manifest
+        run: |
+          mkdir -p $HOME/bin
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o $HOME/bin/repo
+          chmod +x $HOME/bin/repo
+          mkdir -p $GITHUB_WORKSPACE/work
+          cd $GITHUB_WORKSPACE/work
+          $HOME/bin/repo init -u https://gitlab.com/OrangeFox/Manifest.git -b ${{ inputs.manifest_branch }}
+          $HOME/bin/repo sync -j"$(nproc)"
+
+      - name: Add device tree
+        run: |
+          cd $GITHUB_WORKSPACE/work
+          git clone --depth=1 --branch "${{ inputs.device_tree_branch }}" "${{ inputs.device_tree }}" "${{ inputs.device_path }}"
+
+      - name: Apply this UI and build scripts
+        run: |
+          cd $GITHUB_WORKSPACE/work
+          cp -a $GITHUB_WORKSPACE/gui "$GITHUB_WORKSPACE/work"/
+          cp -a $GITHUB_WORKSPACE/scripts "$GITHUB_WORKSPACE/work"/
+
+          if [[ -d "$GITHUB_WORKSPACE/work/gui/theme/portrait_hdpi" && -f "$GITHUB_WORKSPACE/work/scripts/update_ui_icons.py" ]]; then
+            python3 "$GITHUB_WORKSPACE/work/scripts/update_ui_icons.py"
+          fi
+
+      - name: Build
+        env:
+          BUILD_TARGET: ${{ inputs.build_target }}
+          DEVICE_PATH: ${{ inputs.device_path }}
+        run: |
+          cd $GITHUB_WORKSPACE/work
+          source build/envsetup.sh
+          export LC_ALL=C
+          lunch twrp_${{ inputs.build_target == 'recovery' && 'recovery' || inputs.build_target }}-eng
+          make -j"$(nproc)" "$BUILD_TARGET"
+
+      - name: Collect and trim artifacts
+        id: artifacts
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE/work"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          find out/target/product -maxdepth 3 -type f \( -name 'OrangeFox*.img' -o -name 'twrp*.img' -o -name 'boot.img' -o -name 'vendor_boot.img' \) -exec cp -v '{}' "$GITHUB_WORKSPACE/dist/" \;
+          find "$GITHUB_WORKSPACE/dist" -type f -size +512M -delete
+          sha256sum "$GITHUB_WORKSPACE/dist"/* > "$GITHUB_WORKSPACE/dist/SHA256SUMS.txt"
+          echo "count=$(find "$GITHUB_WORKSPACE/dist" -type f ! -name SHA256SUMS.txt | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.artifacts.outputs.count != '0'
+        with:
+          name: OrangeFox-${{ inputs.build_target }}-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Telegram notification
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
+            echo 'Telegram secrets not configured; skipping notification.'
+            exit 0
+          fi
+          status='${{ job.status }}'
+          text="OrangeFox ${{ inputs.manifest_branch }} / ${{ inputs.build_target }} — $status%0ARepo: ${{ github.repository }}%0ARun: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="$TELEGRAM_CHAT_ID" -d text="$text" -d parse_mode=HTML >/dev/null
