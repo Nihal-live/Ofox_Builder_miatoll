@@ -72,8 +72,8 @@ static TWAtomicInt gForceRender;
 // Short page-entry fade: the new page rises out of the theme background. It
 // also gives page switches a smoother feel without cross-fading two pages.
 static int gPageFadeFrames = 0;
-static const int PAGE_FADE_FRAMES = 6;
-static const int PAGE_FADE_ALPHA = 96;
+static const int PAGE_FADE_FRAMES = 4;
+static const int PAGE_FADE_ALPHA = 72;
 blanktimer blankTimer;
 int ors_read_fd = -1;
 static FILE* orsout = NULL;
