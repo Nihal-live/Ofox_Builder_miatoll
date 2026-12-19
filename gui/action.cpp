@@ -2580,26 +2580,49 @@ int GUIAction::flashlightImpl(std::string arg __unused)
 	DataManager::GetValue("of_fl_path_2", path_two);
 	DataManager::GetValue("of_flash_on", fl_used);
 
-	// Maintainer/device-tree paths take priority.  If absent, probe the common
-	// Qualcomm and legacy LED interfaces used by OrangeFox recovery builds.
-	if (path_one.empty() && path_two.empty()) {
-		const char* legacy[] = {
-			"/sys/class/leds/flashlight",
-			"/sys/class/leds/led:torch_0",
-			"/sys/class/leds/torch-light0",
-			"/sys/class/leds/white"
+	auto has_brightness = [](const std::string& dir) {
+		return !dir.empty() && TWFunc::Path_Exists(dir + "/brightness");
+	};
+	auto max_value = [](const std::string& dir) -> std::string {
+		std::string value;
+		if (TWFunc::Path_Exists(dir + "/max_brightness"))
+			TWFunc::read_file(dir + "/max_brightness", value);
+		value.erase(value.find_last_not_of(" \t\r\n") + 1);
+		return value.empty() ? std::string("1") : value;
+	};
+
+	// Device-tree paths win, but only if the node really exists. A stale
+	// OF_FL_PATH1 from an older tree must not block discovery.
+	if (!has_brightness(path_one) && has_brightness(path_two)) {
+		path_one = path_two;
+		path_two.clear();
+	}
+	if (!has_brightness(path_one)) {
+		path_one.clear();
+		path_two.clear();
+	}
+
+	// miatoll (atoll / PM6150) exposes led:torch_0 + led:switch_0. The legacy
+	// "flashlight" node exists on those kernels as well, but writing it does
+	// not drive the torch, which is why the button looked dead.
+	if (path_one.empty() ||
+	    (path_one == "/sys/class/leds/flashlight" &&
+	     TWFunc::Path_Exists("/sys/class/leds/led:torch_0/brightness"))) {
+		struct { const char* torch; const char* sw; } pairs[] = {
+			{ "/sys/class/leds/led:torch_0",  "/sys/class/leds/led:switch_0" },
+			{ "/sys/class/leds/led:torch_1",  "/sys/class/leds/led:switch_1" },
+			{ "/sys/class/leds/wled_torch",   "/sys/class/leds/wled_switch" },
+			{ "/sys/class/leds/torch-light0", nullptr },
+			{ "/sys/class/leds/flashlight",   nullptr },
+			{ "/sys/class/leds/white",        nullptr },
 		};
-		for (const char* candidate : legacy) {
-			if (TWFunc::Path_Exists(std::string(candidate) + "/brightness")) {
-				path_one = candidate;
+		for (auto& pair : pairs) {
+			if (has_brightness(pair.torch)) {
+				path_one = pair.torch;
+				path_two = pair.sw ? pair.sw : "";
 				break;
 			}
 		}
-		if (TWFunc::Path_Exists("/sys/class/leds/led:switch_0/brightness"))
-			path_two = "/sys/class/leds/led:switch_0";
-	} else if (path_one.empty() && !path_two.empty()) {
-		path_one = path_two;
-		path_two = "";
 	}
 
 	if (path_one.empty()) {
@@ -2607,34 +2630,44 @@ int GUIAction::flashlightImpl(std::string arg __unused)
 		return 0;
 	}
 
+	// Trust the hardware state when an enable switch exists: an older build
+	// could leave of_flash_on=1 while the LED is actually off.
 	bool turn_on = (fl_used != "1");
-	bool found = false;
-
-	for (const std::string& path : {path_one, path_two}) {
-		if (path.empty())
-			continue;
-		std::string brightness = path + "/brightness";
-		if (!TWFunc::Path_Exists(brightness))
-			continue;
-
-		found = true;
-		std::string value = "0";
-		if (turn_on) {
-			std::string max_brightness;
-			std::string max_file = path + "/max_brightness";
-			if (TWFunc::Path_Exists(max_file)) {
-				TWFunc::read_file(max_file, max_brightness);
-			}
-			value = max_brightness.empty() ? "1" : max_brightness;
+	if (has_brightness(path_two)) {
+		std::string cur;
+		if (TWFunc::read_file(path_two + "/brightness", cur) == 0) {
+			cur.erase(cur.find_last_not_of(" \t\r\n") + 1);
+			turn_on = (cur == "0" || cur.empty());
 		}
-		TWFunc::write_to_file(brightness, value);
+	}
+	bool wrote = false;
+
+	auto led_write = [&](const std::string& dir, const std::string& value) {
+		if (!has_brightness(dir))
+			return;
+		if (TWFunc::write_to_file(dir + "/brightness", value))
+			wrote = true;
+	};
+
+	if (turn_on) {
+		// Torch current first, then the switch that enables the LED.
+		led_write(path_one, max_value(path_one));
+		if (has_brightness(path_two))
+			led_write(path_two, max_value(path_two));
+	} else {
+		// Disable the switch before removing the current.
+		if (has_brightness(path_two))
+			led_write(path_two, "0");
+		led_write(path_one, "0");
 	}
 
-	if (!found) {
-		gui_print_color("warning", "Flashlight brightness file not found!\n");
+	if (!wrote) {
+		gui_print_color("warning", "Could not write flashlight LED brightness!\n");
 		return 0;
 	}
 
+	LOGINFO("flashlight %s via %s%s\n", turn_on ? "on" : "off", path_one.c_str(),
+	        path_two.empty() ? "" : (" + " + path_two).c_str());
 	DataManager::SetValue("of_flash_on", turn_on ? "1" : "0");
 	return 0;
 }

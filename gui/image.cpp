@@ -166,14 +166,18 @@ int GUINavPill::Update(void)
 	if (!isConditionTrue() || !mAnimating)
 		return 0;
 
-	// Smooth 0.25 lerp: no frame-rate-sized jumps and no overshoot.
-	float delta = (float)mTargetX - mCurX;
-	if (fabsf(delta) < 1.0f) {
+	// Short fixed-length ease-out. The frame loop on this device is slow, so
+	// 4 steps keeps the capsule snappy (well under half a second) instead of
+	// visibly crawling between tabs.
+	static const int NAV_ANIM_STEPS = 4;
+	if (++mAnimFrame >= NAV_ANIM_STEPS) {
 		mCurX = (float)mTargetX;
 		mAnimating = false;
 		mPrevIndex = mIndex;
 	} else {
-		mCurX += delta * 0.25f;
+		float t = (float)mAnimFrame / (float)NAV_ANIM_STEPS;
+		float inv = 1.0f - t;
+		mCurX = mStartX + ((float)mTargetX - mStartX) * (1.0f - inv * inv * inv);
 	}
 
 	int x = (int)lroundf(mCurX);

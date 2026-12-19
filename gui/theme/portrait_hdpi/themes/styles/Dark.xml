@@ -93,10 +93,10 @@
 		<image name="nb_hide_pie" filename="SVG/NavBar/hide_pie.svg" retainaspect="1" tint="#CDD6F4"/>
 
 		<!-- NavPanel -->
-		<image name="nav_menu" filename="Default/NavPanel/nav_menu" retainaspect="1" tint="#181825"/>
-		<image name="nav_wipe" filename="Default/NavPanel/nav_wipe" retainaspect="1" tint="#181825"/>
-		<image name="nav_files" filename="Default/NavPanel/nav_files" retainaspect="1" tint="#181825"/>
-		<image name="nav_backup" filename="Default/NavPanel/nav_backup" retainaspect="1" tint="#181825"/>
+		<image name="nav_menu" filename="Default/NavPanel/nav_menu" retainaspect="1" tint="#B4BEFE"/>
+		<image name="nav_wipe" filename="Default/NavPanel/nav_wipe" retainaspect="1" tint="#B4BEFE"/>
+		<image name="nav_files" filename="Default/NavPanel/nav_files" retainaspect="1" tint="#B4BEFE"/>
+		<image name="nav_backup" filename="Default/NavPanel/nav_backup" retainaspect="1" tint="#B4BEFE"/>
 		<image name="nav_menu_d" filename="Default/NavPanel/nav_menu" retainaspect="1" tint="#A6ADC8"/>
 		<image name="nav_wipe_d" filename="Default/NavPanel/nav_wipe" retainaspect="1" tint="#A6ADC8"/>
 		<image name="nav_files_d" filename="Default/NavPanel/nav_files" retainaspect="1" tint="#A6ADC8"/>
@@ -145,8 +145,8 @@
 		<image name="actionbar_edit" filename="SVG/ActionBar/edit.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_encr_dis" filename="SVG/ActionBar/encr_dis.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_encr_ena" filename="SVG/ActionBar/encr_ena.svg" retainaspect="1" tint="#CDD6F4"/>
-		<image name="actionbar_flash" filename="SVG/ActionBar/flashlight_off.svg" retainaspect="1" tint="#CDD6F4" scale="1.0"/>
-		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#B4BEFE" scale="1.0"/>
+		<image name="actionbar_flash" filename="SVG/ActionBar/flashlight_off.svg" retainaspect="1" tint="#CDD6F4" scale="0.8"/>
+		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#B4BEFE" scale="0.8"/>
 		<image name="actionbar_reset" filename="SVG/ActionBar/reset.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_settings" resource="nav_settings" tint="#CDD6F4"/>
 		<image name="actionbar_sort" filename="SVG/ActionBar/sort.svg" retainaspect="1" tint="#CDD6F4"/>

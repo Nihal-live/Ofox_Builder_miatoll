@@ -105,7 +105,7 @@ def add_white_stroke(png_path, size=TARGET_SIZE, stroke_width=STROKE_WIDTH):
             print(f"    Resize fallback error: {e2}")
     return False
 
-def generate_pill_dock(output_path, width=864, height=96, fill_color="#1D1E26", border_color="#3A3B48", border_width=1, radius=48):
+def generate_pill_dock(output_path, width=984, height=216, fill_color="#1D1E26", border_color="#3A3B48", border_width=1, radius=108):
     """Generate floating pill dock PNG using Pillow."""
     try:
         img = Image.new("RGBA", (width, height), (0, 0, 0, 0))

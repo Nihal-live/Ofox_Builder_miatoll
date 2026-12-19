@@ -2,7 +2,7 @@
 <recovery>
 	<styles>
 		<style name="nav_panel">
-			<font resource="Secondary-navbar" color="#181825"/>
+			<font resource="Secondary-navbar" color="#FFFFFF"/>
 		</style>
 		<style name="nav_panel_d">
 			<font resource="Secondary-navbar" color="%text_dark%"/>

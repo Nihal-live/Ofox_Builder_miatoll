@@ -145,8 +145,8 @@
 		<image name="actionbar_edit" filename="SVG/ActionBar/edit.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_encr_dis" filename="SVG/ActionBar/encr_dis.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_encr_ena" filename="SVG/ActionBar/encr_ena.svg" retainaspect="1" tint="#CDD6F4"/>
-		<image name="actionbar_flash" filename="SVG/ActionBar/flashlight_off.svg" retainaspect="1" tint="#CDD6F4" scale="1.0"/>
-		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#B4BEFE" scale="1.0"/>
+		<image name="actionbar_flash" filename="SVG/ActionBar/flashlight_off.svg" retainaspect="1" tint="#CDD6F4" scale="0.8"/>
+		<image name="actionbar_flash_on" filename="SVG/ActionBar/flashlight_on.svg" retainaspect="1" tint="#B4BEFE" scale="0.8"/>
 		<image name="actionbar_reset" filename="SVG/ActionBar/reset.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_settings" filename="SVG/ActionBar/settings.svg" retainaspect="1" tint="#CDD6F4"/>
 		<image name="actionbar_sort" filename="SVG/ActionBar/sort.svg" retainaspect="1" tint="#CDD6F4"/>
