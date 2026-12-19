@@ -560,6 +560,49 @@ bool Page::ProcessNode(xml_node<>* page, std::vector<xml_node<>*> *templates, in
 	return true;
 }
 
+// Wallpaper picked from storage. The bundled theme image stays as the
+// fallback, so a missing/removed file simply brings the default back.
+static gr_surface gPickedWallpaper = NULL;
+static std::string gPickedWallpaperPath;
+static long long gPickedWallpaperStamp = 0;
+
+// Decode (and cache) the user picture. Re-decoded only when the path or the
+// file's timestamp/size changes, so normal page rendering stays cheap.
+static gr_surface GetPickedWallpaper(int* out_w, int* out_h)
+{
+	std::string path = DataManager::GetStrValue("custom_bg_path");
+	if (path.empty())
+		return NULL;
+
+	struct stat st;
+	if (stat(path.c_str(), &st) != 0 || !S_ISREG(st.st_mode))
+		return NULL;
+
+	long long stamp = (long long)st.st_mtime * 1000000LL + (long long)st.st_size;
+	if (path != gPickedWallpaperPath || stamp != gPickedWallpaperStamp) {
+		if (gPickedWallpaper) {
+			gr_free_surface(gPickedWallpaper);
+			gPickedWallpaper = NULL;
+		}
+		// Remember the failed key too, so a broken file is only tried once
+		// instead of being decoded again on every frame.
+		gPickedWallpaperPath = path;
+		gPickedWallpaperStamp = stamp;
+		gr_surface surface = NULL;
+		if (res_create_surface(path.c_str(), &surface) == 0 && surface)
+			gPickedWallpaper = surface;
+		else
+			LOGINFO("Unable to load wallpaper '%s'\n", path.c_str());
+	}
+
+	if (!gPickedWallpaper)
+		return NULL;
+
+	*out_w = (int)gr_get_width(gPickedWallpaper);
+	*out_h = (int)gr_get_height(gPickedWallpaper);
+	return gPickedWallpaper;
+}
+
 // Paint the optional drop-in wallpaper as a real page background. Drawing it
 // here (instead of as a page object) guarantees that it can never sit on top
 // of lists, cards or text, whatever order the page XML uses.
@@ -569,9 +612,17 @@ static bool RenderWallpaper(void)
 	if (!res)
 		return false;
 
-	ImageResource* bg = res->FindImage("custom_bg");
-	if (!bg || !bg->GetResource())
-		return false;
+	// Prefer a picture chosen from storage; otherwise use the theme image.
+	int bgW = 0, bgH = 0;
+	gr_surface bg = GetPickedWallpaper(&bgW, &bgH);
+	if (!bg) {
+		ImageResource* image = res->FindImage("custom_bg");
+		if (!image || !image->GetResource())
+			return false;
+		bg = image->GetResource();
+		bgW = (int)image->GetWidth();
+		bgH = (int)image->GetHeight();
+	}
 
 	// Opaque base first: covers any area the picture does not reach and
 	// guarantees the frame is fully repainted.
@@ -580,9 +631,9 @@ static bool RenderWallpaper(void)
 
 	// Never process pixels that are off-screen (a huge user picture would
 	// otherwise cost a lot of time and memory during every frame).
-	int w = std::min((int)bg->GetWidth(), gr_fb_width());
-	int h = std::min((int)bg->GetHeight(), gr_fb_height());
-	gr_blit(bg->GetResource(), 0, 0, w, h, 0, 0);
+	int w = std::min(bgW, gr_fb_width());
+	int h = std::min(bgH, gr_fb_height());
+	gr_blit(bg, 0, 0, w, h, 0, 0);
 
 	int dim = DataManager::GetIntValue("custom_bg_dim");
 	if (dim < 0)
@@ -611,7 +662,10 @@ int Page::Render(void)
 	// underneath already painted, otherwise the wallpaper would wipe it.
 	if (mBackground.alpha != 0) {
 		// Wallpaper first, then a translucent page tint if the page asks for one.
-		bool wallpaper = (DataManager::GetIntValue("wallpaper_on") == 1) && RenderWallpaper();
+		// On the wallpaper settings page always paint it, even while the
+		// feature is switched off, so dimming can be previewed live.
+		bool preview = (PageManager::GetCurrentPage() == "ext_custom_wallpaper");
+		bool wallpaper = (preview || DataManager::GetIntValue("wallpaper_on") == 1) && RenderWallpaper();
 		if (!wallpaper || mBackground.alpha < 255) {
 			gr_color(mBackground.red, mBackground.green, mBackground.blue, mBackground.alpha);
 			gr_fill(0, 0, gr_fb_width(), gr_fb_height());

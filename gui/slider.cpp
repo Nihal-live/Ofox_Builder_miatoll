@@ -149,9 +149,10 @@ int GUISlider::Render(void)
 	// end of the surface, which crashed recovery while dragging the slider.
 	if (sSliderUsed && sSliderUsed->GetResource() && sCurTouchX > mRenderX)
 	{
-		// Extend the fill under the thumb so the colour never leaves a gap
-		// between the track fill and the knob.
-		int usedW = (sCurTouchX - mRenderX) + sTouchW;
+		// End the fill at the centre of the thumb: the whole rounded cap sits
+		// under the knob, so the colour meets the knob edge with no gap and
+		// never pokes out past its rounded corner.
+		int usedW = (sCurTouchX - mRenderX) + (sTouchW / 2);
 		int usedH = mRenderH;
 		int imgW = (int)sSliderUsed->GetWidth();
 		int imgH = (int)sSliderUsed->GetHeight();

@@ -316,7 +316,10 @@ int GUISliderValue::Render(void)
 	uint32_t sliderX = mLineX + (mValuePct*(mLineW - mSliderW))/100;
 	if (mUsedImage && mUsedImage->GetResource() && sliderX > mLineX)
 	{
-		int usedW = (int)sliderX - mLineX + mSliderW;
+		// Stop at the knob centre. Extending to the right edge of the handle
+		// left a coloured sliver outside the round knob; stopping at the
+		// centre keeps the fill connected but fully covered by the knob.
+		int usedW = (int)sliderX - mLineX + (mSliderW / 2);
 		if (usedW > mLineW)
 			usedW = mLineW;
 		gr_blit(mUsedImage->GetResource(), 0, 0, usedW, mLineH, mLineX, mLineY);

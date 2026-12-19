@@ -578,7 +578,13 @@
 		<!-- 1 = show Default/Custom/background.png behind every page.
 		     Off by default: a full-screen wallpaper costs a blit on every
 		     frame, so it stays opt-in (Settings > Recovery wallpaper). -->
+		<!-- Wallpaper || -->
 		<variable name="wallpaper_on" value="0" persist="1"/>
+		<!-- Picture chosen from storage. Empty = bundled Default/Custom/background.png -->
+		<variable name="custom_bg_path" value="" persist="1"/>
+		<!-- Last browsed folder + picked file name in the wallpaper picker -->
+		<variable name="wallpaper_path" value="/sdcard"/>
+		<variable name="wallpaper_pick_name" value=""/>
 		<!-- Wallpaper dimming, 0-90 percent -->
 		<variable name="custom_bg_dim" value="60" persist="1"/>
 		<variable name="text_success" value="#A6E3A1"/>

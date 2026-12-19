@@ -712,7 +712,10 @@
 		<string name="wallpaper_mode">Show wallpaper</string>
 		<string name="wallpaper_on">On</string>
 		<string name="wallpaper_off">Off</string>
-		<string name="wallpaper_hint">Replace images/Default/Custom/background.png (1080x2400) to change the picture.</string>
+		<string name="wallpaper_hint">Pick a PNG or JPG from storage. The dimming and wallpaper preview live on this screen and apply to recovery at once.</string>
+		<string name="wallpaper_select">Select image from storage</string>
+		<string name="wallpaper_clear">Remove picked image</string>
+		<string name="wallpaper_select_title">Select wallpaper</string>
 		
 		<string name="real">real</string>
 		<string name="info">Information</string>

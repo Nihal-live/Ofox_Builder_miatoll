@@ -352,30 +352,46 @@
 				<text>{@recovery_wallpaper}</text>
 			</text>
 
+			<!-- Pick the picture straight from storage -->
+			<listbox style="group_list">
+				<placement x="0" y="%row1_1_y%" w="%screen_w%" h="%lb_group_l3%"/>
+				<listitem name="{@wallpaper_select}">
+					<icon res="image"/>
+					<action function="page">ext_custom_wallpaper_select</action>
+				</listitem>
+				<listitem name="{@wallpaper_clear}">
+					<condition var1="custom_bg_path" op="!=" var2=""/>
+					<icon res="hide_image"/>
+					<action function="set">custom_bg_path=</action>
+					<action function="set">wallpaper_on=0</action>
+					<action function="page">ext_custom_wallpaper</action>
+				</listitem>
+			</listbox>
+
 			<text style="caption">
-				<placement x="%gl_text_x%" y="%row1_1_y%"/>
+				<placement x="%gl_text_x%" y="%row3_1_y%"/>
 				<text>{@wallpaper_dim}</text>
 			</text>
 
 			<slidervalue style="slidervalue">
-				<placement x="%slider_x%" y="%row1_2_y%" w="%slidervalue_w%"/>
+				<placement x="%slider_x%" y="%row3_2_y%" w="%slidervalue_w%"/>
 				<data variable="custom_bg_dim" min="0" max="90" showrange="0" showcurr="0" changeondrag="1"/>
 			</slidervalue>
 
 			<text style="caption">
-				<placement x="%gl_text_x%" y="%row3_2a_y%"/>
+				<placement x="%gl_text_x%" y="%row4_1_y%"/>
 				<text>{@wallpaper_mode}</text>
 			</text>
 
 			<listbox style="radiobox_group">
-				<placement x="0" y="%row3_3a_y%" w="%screen_w%" h="%options_list_num_group%"/>
+				<placement x="0" y="%row4_2_y%" w="%screen_w%" h="%options_list_num_group%"/>
 				<data name="wallpaper_on"/>
 				<listitem name="{@wallpaper_on}">1</listitem>
 				<listitem name="{@wallpaper_off}">0</listitem>
 			</listbox>
 
 			<text style="text_body1">
-				<placement x="%gl_text_x%" y="%row5_1_y%"/>
+				<placement x="%gl_text_x%" y="%row7_3a_y%"/>
 				<text>{@wallpaper_hint}</text>
 			</text>
 
@@ -389,6 +405,70 @@
 			<action>
 				<touch key="home"/>
 				<action function="page">main</action>
+			</action>
+		</page>
+
+		<!-- Wallpaper file picker (PNG/JPG from storage) -->
+		<page name="ext_custom_wallpaper_select">
+			<fileselector style="fileselector_b">
+				<condition var1="list_font" var2="1"/>
+				<placement x="0" y="%row_ab_ex_y%" w="%fileselector_width%" h="%fileselector_terminal_height%"/>
+				<sort name="tw_gui_sort_order"/>
+				<icon folder="folder_icon" file="file_icon" />
+				<filter folders="1" files="1" extn=".png;.jpg;.jpeg;.webp"/>
+				<path name="wallpaper_path" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="wallpaper_pick_name"/>
+			</fileselector>
+
+			<fileselector style="fileselector_s">
+				<condition var1="list_font" op="!=" var2="1"/>
+				<placement x="0" y="%row_ab_ex_y%" w="%fileselector_width%" h="%fileselector_terminal_height%"/>
+				<sort name="tw_gui_sort_order"/>
+				<icon folder="folder_icon_small" file="file_icon_small" />
+				<filter folders="1" files="1" extn=".png;.jpg;.jpeg;.webp"/>
+				<path name="wallpaper_path" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="wallpaper_pick_name"/>
+			</fileselector>
+
+			<template name="base_ex"/>
+
+			<template name="actionbar_sort"/>
+			<template name="actionbar_storage"/>
+
+			<text style="text_ab_title">
+				<placement x="%col1_x_indent%" y="%ab_bc_y%"/>
+				<text>{@wallpaper_select_title}</text>
+			</text>
+
+			<text style="text_ab_title">
+				<placement x="%col1_x%" y="%row1_2_y%" placement="2"/>
+				<text>{@wallpaper_select}</text>
+			</text>
+
+			<text style="text_ab_subtitle_lim">
+				<placement x="%col1_x%" y="%row1_2_y%"/>
+				<text>%wallpaper_path%</text>
+			</text>
+
+			<action>
+				<condition var1="tw_filename" op="modified"/>
+				<action function="set">custom_bg_path=%wallpaper_path%/%wallpaper_pick_name%</action>
+				<action function="set">wallpaper_on=1</action>
+				<action function="page">ext_custom_wallpaper</action>
+			</action>
+
+			<template name="gestures"/>
+
+			<action>
+				<touch key="home"/>
+				<action function="page">main</action>
+			</action>
+
+			<action>
+				<touch key="back"/>
+				<action function="page">ext_custom_wallpaper</action>
 			</action>
 		</page>
 
