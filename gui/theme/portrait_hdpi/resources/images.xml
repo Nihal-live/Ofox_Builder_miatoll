@@ -84,6 +84,8 @@
 		<image name="style_cream" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#1D1E26"/>
 		<image name="style_dark" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#2E303D"/>
 		<image name="style_miatoll" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#B4BEFE"/>
+		<image name="style_amoled" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#585B70"/>
+		<image name="style_ocean" filename="SVG/Workshop/selector.svg" retainaspect="1" tint="#5CC8FF"/>
 
 		<image name="style_apply" filename="SVG/Workshop/apply.svg" retainaspect="1" tint="#FFFFFF"/>
 		<image name="style_apply_black" filename="SVG/Workshop/apply.svg" retainaspect="1" tint="#000000"/>

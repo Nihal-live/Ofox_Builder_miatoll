@@ -259,7 +259,7 @@
 
 		<variable name="background" value="#181825"/>
 		<!-- Translucent surface so wallpaper colour never fights the text -->
-		<variable name="list_bg" value="#181825AD"/>
+		<variable name="list_bg" value="#181825"/>
 
 		<variable name="power_bg" value="#1D1E26"/>
 		<variable name="power_hl" value="#2E303D"/>
@@ -283,7 +283,7 @@
 		<variable name="neutral_900" value="#1D1E26" />
 		<variable name="theme_style" value="Miatoll"/>
 		<variable name="theme_style_act" value="Black"/>
-		<variable name="groupitems_clr" value="#1D1E26B8"/>
+		<variable name="groupitems_clr" value="#1D1E26"/>
 		<variable name="actbar_color" value="#CDD6F4"/>
 		<variable name="neutral_light" value="#2E303D"/>
 		<variable name="text_dark" value="#A6ADC8"/>

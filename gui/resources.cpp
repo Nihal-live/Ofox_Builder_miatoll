@@ -181,16 +181,24 @@ void FontResource::LoadFont(xml_node<>* node, ZipArchiveHandle pZip)
 		if (attr)
 			dpi = atoi(attr->value());
 
-		// we can't use TMP_RESOURCE_NAME here because the ttf subsystem is caching the name and scaling needs to reload the font
-		std::string tmpname = "/tmp/" + file;
-		if (ExtractResource(pZip, "fonts", file, "", tmpname) == 0)
+		// Custom imported fonts use an absolute path on persistent storage.
+		if (!file.empty() && file[0] == '/')
 		{
-			mFont = twrpTruetype::gr_ttf_loadFont(tmpname.c_str(), font_size, dpi);
+			mFont = twrpTruetype::gr_ttf_loadFont(file.c_str(), font_size, dpi);
 		}
 		else
 		{
-			file = std::string(TWRES "fonts/") + file;
-			mFont = twrpTruetype::gr_ttf_loadFont(file.c_str(), font_size, dpi);
+			// we can't use TMP_RESOURCE_NAME here because the ttf subsystem is caching the name and scaling needs to reload the font
+			std::string tmpname = "/tmp/" + file;
+			if (ExtractResource(pZip, "fonts", file, "", tmpname) == 0)
+			{
+				mFont = twrpTruetype::gr_ttf_loadFont(tmpname.c_str(), font_size, dpi);
+			}
+			else
+			{
+				file = std::string(TWRES "fonts/") + file;
+				mFont = twrpTruetype::gr_ttf_loadFont(file.c_str(), font_size, dpi);
+			}
 		}
 	}
 	else

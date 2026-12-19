@@ -1225,6 +1225,12 @@
 		<string name="theme_fox_style">Brand styles</string>
 		<string name="theme_custom_style">Classic themes</string>
 		<string name="brand_theme_no_accents">Brand styles cannot have accents</string>
+	<string name="accent_custom">Custom accent (#RRGGBB)</string>
+	<string name="accent_custom_title">Custom accent color</string>
+	<string name="accent_custom_hint">Enter a 6-digit hex color with #, for example #B4BEFE</string>
+	<string name="font_import">Import custom font (.ttf)</string>
+	<string name="font_delete">Delete custom font</string>
+	<string name="font_import_title">Select a TTF font</string>
 
 		<!-- Android Rescue Party trigger -->
 		<string name="rescue_party0">Android Rescue Party trigger! Possible solutions? Either:</string>

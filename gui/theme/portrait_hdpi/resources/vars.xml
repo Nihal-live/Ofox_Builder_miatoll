@@ -584,6 +584,10 @@
 		<variable name="custom_bg_path" value="" persist="1"/>
 		<!-- Last browsed folder + picked file name in the wallpaper picker -->
 		<variable name="wallpaper_path" value="/sdcard"/>
+		<variable name="font_path" value="/sdcard"/>
+		<variable name="font_pick_name" value=""/>
+		<variable name="custom_accent_input" value=""/>
+		<variable name="accent_custom_y" value="%cutout_w%+1976"/>
 		<variable name="wallpaper_pick_name" value=""/>
 		<!-- Wallpaper dimming, 0-90 percent -->
 		<variable name="custom_bg_dim" value="60" persist="1"/>

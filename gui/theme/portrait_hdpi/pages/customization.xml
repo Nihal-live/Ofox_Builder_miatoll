@@ -1004,6 +1004,22 @@
 				<action function="set">update_fonts=1</action>
 			</action>
 
+			<listbox style="group_list">
+				<placement x="0" y="%row6_1_y%" w="%screen_w%" h="%lb_group_l3%"/>
+				<listitem name="{@font_import}">
+					<icon res="image"/>
+					<action function="page">ext_custom_font_import_pri</action>
+				</listitem>
+				<listitem name="{@font_delete}">
+					<icon res="hide_image"/>
+					<action function="cmd">f='%theme_font_tmp%'; case "$f" in /data/recovery/Fox/fonts/*) rm -f "${f}.ttf";; esac;</action>
+					<action function="set">theme_font_tmp=Roboto</action>
+					<action function="set">needs_repack=1</action>
+					<action function="set">update_fonts=1</action>
+					<action function="page">ext_custom_fonts</action>
+				</listitem>
+			</listbox>
+
 			<template name="snackbar_update"/>
 
 			<template name="gestures"/>
@@ -1113,6 +1129,22 @@
 				<action function="set">needs_repack=1</action>
 				<action function="set">update_fonts=1</action>
 			</action>
+
+			<listbox style="group_list">
+				<placement x="0" y="%row6_1_y%" w="%screen_w%" h="%lb_group_l3%"/>
+				<listitem name="{@font_import}">
+					<icon res="image"/>
+					<action function="page">ext_custom_font_import_sec</action>
+				</listitem>
+				<listitem name="{@font_delete}">
+					<icon res="hide_image"/>
+					<action function="cmd">f='%theme_sec_font_tmp%'; case "$f" in /data/recovery/Fox/fonts/*) rm -f "${f}.ttf";; esac;</action>
+					<action function="set">theme_sec_font_tmp=GoogleSans</action>
+					<action function="set">needs_repack=1</action>
+					<action function="set">update_fonts=1</action>
+					<action function="page">ext_custom_fonts_sec</action>
+				</listitem>
+			</listbox>
 
 			<template name="snackbar_update"/>
 
@@ -1296,8 +1328,8 @@
 								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Black</action>
 				<action function="set">theme_accent_tmp=Fox</action>
-				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
-				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
+				<action function="set">theme_accent_light_tmp=#D86100</action>
+				<action function="set">theme_accent_dark_tmp=#ED6F02</action>
 			</button>
 
 			<image>
@@ -1321,8 +1353,8 @@
 								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Gray</action>
 				<action function="set">theme_accent_tmp=Black</action>
-				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
-				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
+				<action function="set">theme_accent_light_tmp=#202124</action>
+				<action function="set">theme_accent_dark_tmp=#D7DEE6</action>
 			</button>
 
 			<image>
@@ -1404,12 +1436,12 @@
 
 			<!-- Miatoll (our theme) -->
 			<image>
-				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<placement x="%ws_cards_x3%" y="%ws_cards_y1%" placement="4"/>
 				<image resource="style_shadow"/>
 			</image>
 
 			<button>
-				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<placement x="%ws_cards_x3%" y="%ws_cards_y1%" placement="4"/>
 				<image resource="style_miatoll"/>
 				<action function="set">theme_style_tmp=Miatoll</action>
 								<action function="set">needs_repack=1</action>
@@ -1421,13 +1453,57 @@
 			</button>
 
 			<image>
-				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<placement x="%ws_cards_x3%" y="%ws_cards_y1%" placement="4"/>
 				<condition var1="theme_style_tmp" var2="Miatoll"/>
 				<image resource="style_apply_black"/>
 			</image>
 			 
 
-			<!-- Accent colors -->
+			
+			<!-- AMOLED (primary black theme) -->
+			<image>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y1%" placement="4"/>
+				<image resource="style_shadow"/>
+			</image>
+			<button>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y1%" placement="4"/>
+				<image resource="style_amoled"/>
+				<action function="set">theme_style_tmp=AMOLED</action>
+				<action function="set">needs_repack=1</action>
+				<action function="set">update_style=1</action>
+				<action function="set">theme_style_act_tmp=Black</action>
+				<action function="set">theme_accent_tmp=Fox</action>
+				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
+				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
+			</button>
+			<image>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y1%" placement="4"/>
+				<condition var1="theme_style_tmp" var2="AMOLED"/>
+				<image resource="style_apply_black"/>
+			</image>
+
+			<!-- Ocean (primary extended theme) -->
+			<image>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<image resource="style_shadow"/>
+			</image>
+			<button>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<image resource="style_ocean"/>
+				<action function="set">theme_style_tmp=Ocean</action>
+				<action function="set">needs_repack=1</action>
+				<action function="set">update_style=1</action>
+				<action function="set">theme_style_act_tmp=Black</action>
+				<action function="set">theme_accent_tmp=Ocean</action>
+				<action function="set">theme_accent_light_tmp=#5CC8FF</action>
+				<action function="set">theme_accent_dark_tmp=#3FA9E0</action>
+			</button>
+			<image>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<condition var1="theme_style_tmp" var2="Ocean"/>
+				<image resource="style_apply_black"/>
+			</image>
+<!-- Accent colors -->
 			<text style="caption">
 				<condition var1="theme_style" op="!=" var2="Dark"/>
 				<condition var1="theme_style" op="!=" var2="Cream"/>
@@ -1461,8 +1537,8 @@
 				<placement x="%ws_cards_x1%" y="%ws_cards_y3%" placement="4"/>
 				<image resource="accent_fox"/>
 				<action function="set">theme_accent_tmp=Fox</action>
-				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
-				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
+				<action function="set">theme_accent_light_tmp=#D86100</action>
+				<action function="set">theme_accent_dark_tmp=#ED6F02</action>
 			</button>
 			
 			<image>
@@ -1772,6 +1848,16 @@
 			<!-- -->
 
 			
+			<listbox style="group_list">
+				<condition var1="theme_style" op="!=" var2="Dark"/>
+				<condition var1="theme_style" op="!=" var2="Cream"/>
+				<placement x="0" y="%accent_custom_y%" w="%screen_w%" h="%lb_group_l1%"/>
+				<listitem name="{@accent_custom}">
+					<icon res="image"/>
+					<action function="page">ext_custom_accent_custom</action>
+				</listitem>
+			</listbox>
+
 			<action>
 				<condition var1="theme_style_tmp" op="modified"/>
 				<action function="set">needs_repack=1</action>
@@ -2049,6 +2135,148 @@
 			</action>
 		</page>
 
+		<page name="ext_custom_accent_custom">
+			<template name="base"/>
+
+			<action>
+				<action function="set">of_reload_back=ext_custom_theme</action>
+			</action>
+
+			<text style="text_ab_title">
+				<placement x="%col1_x_indent%" y="%ab_bc_y%"/>
+				<text>{@accent_custom_title}</text>
+			</text>
+			<text style="caption">
+				<placement x="%col1_x%" y="%row1_1_y%"/>
+				<text>{@accent_custom_hint}</text>
+			</text>
+			<input>
+				<background color="%background%"/>
+				<placement x="%col1_x_indent%" y="%row1_2_y%" w="816" h="96"/>
+				<data name="custom_accent_input"/>
+				<text>%custom_accent_input%</text>
+				<action function="set">theme_accent_tmp=Custom</action>
+				<action function="set">theme_accent_light_tmp=%custom_accent_input%</action>
+				<action function="set">theme_accent_dark_tmp=%custom_accent_input%</action>
+				<action function="set">needs_repack=1</action>
+				<action function="set">update_accent=1</action>
+				<action function="page">ext_custom_theme</action>
+			</input>
+
+			<template name="keyboardtemplate"/>
+
+			<action>
+				<touch key="home"/>
+				<action function="page">main</action>
+			</action>
+			<action>
+				<touch key="back"/>
+				<action function="page">ext_custom_theme</action>
+			</action>
+		</page>
+
+		<page name="ext_custom_font_import_pri">
+			<fileselector style="fileselector_b">
+				<condition var1="list_font" var2="1"/>
+				<placement x="0" y="%row_ab_ex_y%" w="%fileselector_width%" h="%fileselector_terminal_height%"/>
+				<sort name="tw_gui_sort_order"/>
+				<icon folder="folder_icon" file="file_icon" />
+				<filter folders="1" files="1" extn=".ttf"/>
+				<path name="font_path" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="font_pick_name"/>
+			</fileselector>
+			<fileselector style="fileselector_s">
+				<condition var1="list_font" op="!=" var2="1"/>
+				<placement x="0" y="%row_ab_ex_y%" w="%fileselector_width%" h="%fileselector_terminal_height%"/>
+				<sort name="tw_gui_sort_order"/>
+				<icon folder="folder_icon_small" file="file_icon_small" />
+				<filter folders="1" files="1" extn=".ttf"/>
+				<path name="font_path" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="font_pick_name"/>
+			</fileselector>
+			<template name="base_ex"/>
+			<template name="actionbar_sort"/>
+			<template name="actionbar_storage"/>
+			<text style="text_ab_title">
+				<placement x="%col1_x_indent%" y="%ab_bc_y%"/>
+				<text>{@font_import_title}</text>
+			</text>
+			<text style="text_ab_subtitle_lim">
+				<placement x="%col1_x%" y="%row1_2_y%"/>
+				<text>%font_path%</text>
+			</text>
+			<action>
+				<condition var1="tw_filename" op="modified"/>
+				<action function="cmd">mkdir -p /data/recovery/Fox/fonts; cp -f "%font_path%/%font_pick_name%" "/data/recovery/Fox/fonts/%font_pick_name%";</action>
+				<action function="set">theme_font_tmp=/data/recovery/Fox/fonts/%font_pick_name%</action>
+				<action function="set">needs_repack=1</action>
+				<action function="set">update_fonts=1</action>
+				<action function="page">ext_custom_fonts</action>
+			</action>
+			<template name="gestures"/>
+			<action>
+				<touch key="home"/>
+				<action function="page">main</action>
+			</action>
+			<action>
+				<touch key="back"/>
+				<action function="page">ext_custom_fonts</action>
+			</action>
+		</page>
+
+		<page name="ext_custom_font_import_sec">
+			<fileselector style="fileselector_b">
+				<condition var1="list_font" var2="1"/>
+				<placement x="0" y="%row_ab_ex_y%" w="%fileselector_width%" h="%fileselector_terminal_height%"/>
+				<sort name="tw_gui_sort_order"/>
+				<icon folder="folder_icon" file="file_icon" />
+				<filter folders="1" files="1" extn=".ttf"/>
+				<path name="font_path" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="font_pick_name"/>
+			</fileselector>
+			<fileselector style="fileselector_s">
+				<condition var1="list_font" op="!=" var2="1"/>
+				<placement x="0" y="%row_ab_ex_y%" w="%fileselector_width%" h="%fileselector_terminal_height%"/>
+				<sort name="tw_gui_sort_order"/>
+				<icon folder="folder_icon_small" file="file_icon_small" />
+				<filter folders="1" files="1" extn=".ttf"/>
+				<path name="font_path" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="font_pick_name"/>
+			</fileselector>
+			<template name="base_ex"/>
+			<template name="actionbar_sort"/>
+			<template name="actionbar_storage"/>
+			<text style="text_ab_title">
+				<placement x="%col1_x_indent%" y="%ab_bc_y%"/>
+				<text>{@font_import_title}</text>
+			</text>
+			<text style="text_ab_subtitle_lim">
+				<placement x="%col1_x%" y="%row1_2_y%"/>
+				<text>%font_path%</text>
+			</text>
+			<action>
+				<condition var1="tw_filename" op="modified"/>
+				<action function="cmd">mkdir -p /data/recovery/Fox/fonts; cp -f "%font_path%/%font_pick_name%" "/data/recovery/Fox/fonts/%font_pick_name%";</action>
+				<action function="set">theme_sec_font_tmp=/data/recovery/Fox/fonts/%font_pick_name%</action>
+				<action function="set">needs_repack=1</action>
+				<action function="set">update_fonts=1</action>
+				<action function="page">ext_custom_fonts_sec</action>
+			</action>
+			<template name="gestures"/>
+			<action>
+				<touch key="home"/>
+				<action function="page">main</action>
+			</action>
+			<action>
+				<touch key="back"/>
+				<action function="page">ext_custom_fonts_sec</action>
+			</action>
+		</page>
+
 		<page name="apply_changes">
 			<template name="dialog_body"/>
 			
@@ -2070,26 +2298,38 @@
 						[[ '%theme_font_weight_tmp%' = '1' ]] &amp;&amp; medfont=Regular;
 						[[ '%theme_font_weight_tmp%' = '2' ]] &amp;&amp; regfont=Medium;
 
-						if [ -f "/twres/fonts/%theme_sec_font_tmp%.ttf" ];
+						sec_font='%theme_sec_font_tmp%';
+						prim_font='%theme_font_tmp%';
+						sec_font="${sec_font%.ttf}";
+						prim_font="${prim_font%.ttf}";
+						if [[ "${sec_font}" = /* ]]; then
+							[ -f "${sec_font}.ttf" ] || sec_font='GoogleSans';
+						fi;
+						if [[ "${prim_font}" = /* ]]; then
+							[ -f "${prim_font}.ttf" ] || prim_font='Roboto';
+						fi;
+						if [[ "${sec_font}" = /* ]] || [ -f "/twres/fonts/${sec_font}.ttf" ];
 							then sec_med=;
 								 sec_reg=;
 							else sec_med=-${medfont};
 								 sec_reg=-${regfont};
 						fi;
-						if [ -f "/twres/fonts/%theme_font_tmp%.ttf" ];
+						if [[ "${prim_font}" = /* ]] || [ -f "/twres/fonts/${prim_font}.ttf" ];
 							then prim_med=;
 								 prim_reg=;
 							else prim_med=-${medfont};
 								 prim_reg=-${regfont};
 						fi;
+						sec_font_name="${sec_font##*/}";
+						prim_font_name="${prim_font##*/}";
 						cat "/twres/themes/sed/font_%theme_font_size_tmp%.xml" | sed -e "
 						s/#WEIGHT#/%theme_font_weight_tmp%/g;
-						s/#PRIMARY_FONT_MED#/%theme_font_tmp%${prim_med}/g;
-						s/#PRIMARY_FONT_REG#/%theme_font_tmp%${prim_reg}/g;
-						s/#SECONDARY_FONT_MED#/%theme_sec_font_tmp%${sec_med}/g;
-						s/#SECONDARY_FONT_REG#/%theme_sec_font_tmp%${sec_reg}/g;
-						s/#PRIMARY_NAME#/%theme_font_tmp%/g;
-						s/#SECONDARY_NAME#/%theme_sec_font_tmp%/g
+						s|#PRIMARY_FONT_MED#|${prim_font}${prim_med}|g;
+						s|#PRIMARY_FONT_REG#|${prim_font}${prim_reg}|g;
+						s|#SECONDARY_FONT_MED#|${sec_font}${sec_med}|g;
+						s|#SECONDARY_FONT_REG#|${sec_font}${sec_reg}|g;
+						s|#PRIMARY_NAME#|${prim_font}|g;
+						s|#SECONDARY_NAME#|${sec_font}|g
 						" > %fox_theme_path%/font.xml;
 					fi;
 				
@@ -2128,21 +2368,27 @@
 				
 					#Accent
 					if [[ '%update_accent%' = '1' ]] || [[ '%update_style%' = '1' ]]; then
+						acc_light='%theme_accent_light_tmp%';
+						acc_dark='%theme_accent_dark_tmp%';
+						if [[ '%theme_accent_tmp%' = 'Custom' ]]; then
+							if ! echo "${acc_light}" | grep -Eq '^#[0-9A-Fa-f]{6}$'; then acc_light='#B4BEFE'; fi;
+							acc_dark="${acc_light}";
+						fi;
 						if [[ '%theme_style_act_tmp%' = 'Default' ]]; then
 							cat "/twres/themes/sed/accent.xml" | sed -e "
 							s/#ACCENT_NAME#/%theme_accent_tmp%/g;
-							s/#COLOR#/%theme_accent_dark_tmp%/g;
-							s/#COLOR_LIGHT#/%theme_accent_light_tmp%/g;
-							s/#COLOR_DARK#/%theme_accent_dark_tmp%/g
+							s/#COLOR#/${acc_dark}/g;
+							s/#COLOR_LIGHT#/${acc_light}/g;
+							s/#COLOR_DARK#/${acc_dark}/g
 							" > %fox_theme_path%/accent.xml;
 							chcon -R "%fox_media_rw_data_file%" "%fox_theme_path%/accent.xml";
 							chown -R "%fox_media_rw%" "%fox_theme_path%/accent.xml";
 						else
 							cat "/twres/themes/sed/accent.xml" | sed -e "
 							s/#ACCENT_NAME#/%theme_accent_tmp%/g;
-							s/#COLOR#/%theme_accent_light_tmp%/g;
-							s/#COLOR_LIGHT#/%theme_accent_light_tmp%/g;
-							s/#COLOR_DARK#/%theme_accent_dark_tmp%/g
+							s/#COLOR#/${acc_light}/g;
+							s/#COLOR_LIGHT#/${acc_light}/g;
+							s/#COLOR_DARK#/${acc_dark}/g
 							" > %fox_theme_path%/accent.xml;
 							chcon -R "%fox_media_rw_data_file%" "%fox_theme_path%/accent.xml";
 							chown -R "%fox_media_rw%" "%fox_theme_path%/accent.xml";
