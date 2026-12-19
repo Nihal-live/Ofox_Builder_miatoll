@@ -109,7 +109,7 @@ int GUIAnimation::Render(void)
 	if (!isConditionTrue())
 		return 0;
 
-	if (!mAnimation || !mAnimation->GetResource(mFrame))	return -1;
+	if (!mAnimation || !mAnimation->GetResource(mFrame))	return 0;
 
 	gr_blit(mAnimation->GetResource(mFrame), 0, 0, mRenderW, mRenderH, mRenderX, mRenderY);
 	return 0;

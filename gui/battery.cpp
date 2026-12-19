@@ -126,7 +126,7 @@ int GUIBattery::Render(void)
 	if (mFont)
 		fontResource = mFont->GetResource();
 	else
-		return -1;
+		return 0;
 
 	std::string mBatteryPercentStr;
 	int mBatteryPercent = DataManager::GetIntValue("tw_battery");
@@ -162,7 +162,7 @@ int GUIBattery::Render(void)
 		}
 
 		if (!finalImage || !finalImage->GetResource())
-			return -1;
+			return 0;
 		gr_blit(finalImage->GetResource(), 0, 0, mRenderW, mRenderH, mRenderX - iconRealX, mRenderY);
 
 

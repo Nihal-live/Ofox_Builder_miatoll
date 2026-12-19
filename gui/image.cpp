@@ -93,7 +93,7 @@ int GUIImage::Render(void)
 		return 0;
 	}
 	else if (!mImage || !mImage->GetResource())
-		return -1;
+		return 0;
 
 	gr_blit(mImage->GetResource(), 0, 0, mRenderW, mRenderH, mRenderX, mRenderY);
 	return 0;

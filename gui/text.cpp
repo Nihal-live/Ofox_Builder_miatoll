@@ -117,7 +117,7 @@ int GUIText::Render(void)
 	if (mFont)
 		fontResource = mFont->GetResource();
 	else
-		return -1;
+		return 0;
 
 	mLastValue = gui_parse_text(mText);
 	if (mLimit) {

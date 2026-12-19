@@ -121,7 +121,7 @@ public:
 
 public:
 	gr_surface GetResource() { return mSurfaces.empty() ? NULL : mSurfaces.at(0); }
-	gr_surface GetResource(int entry) { return mSurfaces.empty() ? NULL : mSurfaces.at(entry); }
+	gr_surface GetResource(int entry) { return (entry < 0 || entry >= (int)mSurfaces.size()) ? NULL : mSurfaces[entry]; }
 	int GetWidth() { return gr_get_width(GetResource()); }
 	int GetHeight() { return gr_get_height(GetResource()); }
 	int GetResourceCount() { return mSurfaces.size(); }

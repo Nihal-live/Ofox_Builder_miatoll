@@ -139,7 +139,7 @@ int GUISlider::Render(void)
 		return 0;
 
 	if (!sSlider || !sSlider->GetResource())
-		return -1;
+		return 0;
 
 	// Draw the slider
 	gr_blit(sSlider->GetResource(), 0, 0, mRenderW, mRenderH, mRenderX, mRenderY);

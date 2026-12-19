@@ -60,6 +60,10 @@ int MtpDevHandle::sendEvent(mtp_event me) {
 }
 
 int MtpDevHandle::start(bool /* ptp */) {
+	// mtp_MtpServer::start() already opened /dev/mtp_usb for us. Reopening it
+	// here while the first descriptor is still open fails with EBUSY on this
+	// kernel, so keep using the existing descriptor.
+	if (mFd >= 0) return 0;
 	mFd.reset(TEMP_FAILURE_RETRY(open(mtp_dev_path, O_RDWR)));
 	if (mFd == -1) return -1;
 	return 0;

@@ -99,10 +99,10 @@ int GUIProgressBar::Render(void)
 int GUIProgressBar::RenderInternal(void)
 {
 	if (!mEmptyBar || !mEmptyBar->GetResource())
-		return -1;
+		return 0;
 
 	if (!mFullBar || !mFullBar->GetResource())
-		return -1;
+		return 0;
 
 	gr_blit(mEmptyBar->GetResource(), 0, 0, mRenderW, mRenderH, mRenderX, mRenderY);
 	gr_blit(mFullBar->GetResource(), 0, 0, mLastPos, mRenderH, mRenderX, mRenderY);

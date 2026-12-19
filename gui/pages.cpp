@@ -42,6 +42,7 @@
 
 #include <string>
 #include <algorithm>
+#include <math.h>
 
 
 #include <ziparchive/zip_archive.h>
@@ -589,10 +590,30 @@ static gr_surface GetPickedWallpaper(int* out_w, int* out_h)
 		gPickedWallpaperPath = path;
 		gPickedWallpaperStamp = stamp;
 		gr_surface surface = NULL;
-		if (res_create_surface(path.c_str(), &surface) == 0 && surface)
+		if (res_create_surface(path.c_str(), &surface) == 0 && surface) {
+			// Scale to cover the screen once, preserving aspect ratio. The
+			// renderer then centre-crops the overflow, so wallpapers of any
+			// resolution/size fill the screen instead of showing a tiny
+			// unscaled top-left patch.
+			int sw = (int)gr_get_width(surface);
+			int sh = (int)gr_get_height(surface);
+			int fw = gr_fb_width();
+			int fh = gr_fb_height();
+			if (sw > 0 && sh > 0 && fw > 0 && fh > 0) {
+				float scale = std::max((float)fw / (float)sw, (float)fh / (float)sh);
+				if (fabsf(scale - 1.0f) > 0.001f) {
+					gr_surface scaled = NULL;
+					if (res_scale_surface(surface, &scaled, scale, scale) == 0 && scaled) {
+						surface = scaled;
+					} else {
+						LOGINFO("Unable to scale wallpaper '%s'\n", path.c_str());
+					}
+				}
+			}
 			gPickedWallpaper = surface;
-		else
+		} else {
 			LOGINFO("Unable to load wallpaper '%s'\n", path.c_str());
+		}
 	}
 
 	if (!gPickedWallpaper)
@@ -629,11 +650,14 @@ static bool RenderWallpaper(void)
 	gr_color(0x18, 0x18, 0x25, 255);
 	gr_fill(0, 0, gr_fb_width(), gr_fb_height());
 
-	// Never process pixels that are off-screen (a huge user picture would
-	// otherwise cost a lot of time and memory during every frame).
-	int w = std::min(bgW, gr_fb_width());
-	int h = std::min(bgH, gr_fb_height());
-	gr_blit(bg, 0, 0, w, h, 0, 0);
+	// Centre-crop the (cover-scaled) picture to the framebuffer bounds.
+	int fbW = gr_fb_width();
+	int fbH = gr_fb_height();
+	int w = std::min(bgW, fbW);
+	int h = std::min(bgH, fbH);
+	int sx = (bgW - w) / 2;
+	int sy = (bgH - h) / 2;
+	gr_blit(bg, sx, sy, w, h, 0, 0);
 
 	int dim = DataManager::GetIntValue("custom_bg_dim");
 	if (dim < 0)

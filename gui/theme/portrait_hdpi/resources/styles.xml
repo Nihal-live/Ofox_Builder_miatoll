@@ -224,7 +224,8 @@
 		</style>
 		
 		<style name="textbox">
-			<background color="%background%"/>
+			<!-- let the page wallpaper/background show through the log viewer -->
+			<background color="%transparent%"/>
 			<font resource="fixed" spacing="1" color="%text%"/>
 		</style>
 		

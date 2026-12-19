@@ -73,6 +73,10 @@ GUIFileSelector::GUIFileSelector(xml_node<>* node) : GUIScrollList(node)
 				mExtn= attr->value();
 		}
 
+		attr = child->first_attribute("keep");
+		if (attr)
+			mKeepExtn = TWFunc::lowercase(attr->value());
+
 		attr = child->first_attribute("name");
 		if (attr)
 			mFileFilterVar = attr->value();
@@ -394,18 +398,29 @@ int GUIFileSelector::GetFileList(const std::string folder)
 			if (mShowNavFolders || (data.fileName != "." && data.fileName != ".."))
 				mFolderList.push_back(data);
 		} else if (data.fileType == DT_REG || data.fileType == DT_LNK || data.fileType == DT_BLK) {
+			bool added = false;
+			auto matches = [&](const std::string& extn) {
+				std::string e = TWFunc::lowercase(extn);
+				return e.empty() || (data.fileName.length() > e.length() &&
+					TWFunc::lowercase(data.fileName.substr(data.fileName.length() - e.length())) == e);
+			};
+			auto addFile = [&]() {
+				if (added) return;
+				data.fileExt = TWFunc::lowercase(data.fileName.substr(data.fileName.find_last_of(".") + 1));
+				mFileList.push_back(data);
+				added = true;
+			};
 #ifdef __ANDROID_API_M__
 			std::vector<std::string> mExtnResults = android::base::Split(mExtn, ";");
 			for (const std::string& mExtnElement : mExtnResults)
 			{
-				std::string mExtnName = android::base::Trim(mExtnElement);
-				if (mExtnName.empty() || (data.fileName.length() > mExtnName.length() && TWFunc::lowercase(data.fileName.substr(data.fileName.length() - mExtnName.length())) == mExtnName)) {
+				std::string mExtnName = TWFunc::lowercase(android::base::Trim(mExtnElement));
+				if (matches(mExtnName)) {
 					if (mExtnName == ".ab" && twadbbu::Check_ADB_Backup_File(path)) {
 						mFolderList.push_back(data);
+						added = true;
 					} else {
-						// [f/d] Get file extension
-						data.fileExt = TWFunc::lowercase(data.fileName.substr(data.fileName.find_last_of(".") + 1));
-						mFileList.push_back(data);
+						addFile();
 					}
 				}
 			}
@@ -417,16 +432,32 @@ int GUIFileSelector::GetFileList(const std::string folder)
 			} else {
 				mExtnf = mExtn;
 			}
-			if (mExtnf.empty() || (data.fileName.length() > mExtnf.length() && TWFunc::lowercase(data.fileName.substr(data.fileName.length() - mExtnf.length())) == mExtnf)) {
+			mExtnf = TWFunc::lowercase(mExtnf);
+			if (matches(mExtnf)) {
 				if (mExtnf == ".ab" && twadbbu::Check_ADB_Backup_File(path)) {
 					mFolderList.push_back(data);
+					added = true;
 				} else {
-					// [f/d] Get file extension
-					data.fileExt = TWFunc::lowercase(data.fileName.substr(data.fileName.find_last_of(".") + 1));
-					mFileList.push_back(data);
+					addFile();
 				}
 			}
 #endif
+			// Keep recovery log files visible even when a file-type filter is active.
+			if (!added && !mKeepExtn.empty()) {
+				size_t pos = 0;
+				while (pos <= mKeepExtn.size()) {
+					size_t sep = mKeepExtn.find(';', pos);
+					std::string ke = mKeepExtn.substr(pos, sep == std::string::npos ? std::string::npos : sep - pos);
+					while (!ke.empty() && (ke.front() == ' ' || ke.front() == '\t')) ke.erase(ke.begin());
+					if (!ke.empty() && data.fileName.length() > ke.length() &&
+						TWFunc::lowercase(data.fileName.substr(data.fileName.length() - ke.length())) == ke) {
+						addFile();
+						break;
+					}
+					if (sep == std::string::npos) break;
+					pos = sep + 1;
+				}
+			}
 		}
  	}
 	closedir(d);

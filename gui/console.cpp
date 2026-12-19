@@ -275,7 +275,7 @@ GUIConsole::GUIConsole(xml_node<>* node) : GUIScrollList(node)
 int GUIConsole::RenderSlideout(void)
 {
 	if (!mSlideoutImage || !mSlideoutImage->GetResource())
-		return -1;
+		return 0;
 
 	gr_blit(mSlideoutImage->GetResource(), 0, 0, mSlideoutW, mSlideoutH, mSlideoutX, mSlideoutY);
 	return 0;
