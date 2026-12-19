@@ -97,10 +97,10 @@
 		<image name="nav_wipe" filename="Default/NavPanel/nav_wipe" retainaspect="1" tint="#1D1E26"/>
 		<image name="nav_files" filename="Default/NavPanel/nav_files" retainaspect="1" tint="#1D1E26"/>
 		<image name="nav_backup" filename="Default/NavPanel/nav_backup" retainaspect="1" tint="#1D1E26"/>
-		<image name="nav_menu" filename="Default/NavPanel/nav_menu" retainaspect="1" tint="#FFFFFF"/>
-		<image name="nav_wipe" filename="Default/NavPanel/nav_wipe" retainaspect="1" tint="#FFFFFF"/>
-		<image name="nav_files" filename="Default/NavPanel/nav_files" retainaspect="1" tint="#FFFFFF"/>
-		<image name="nav_backup" filename="Default/NavPanel/nav_backup" retainaspect="1" tint="#FFFFFF"/>
+		<image name="nav_menu_d" filename="Default/NavPanel/nav_menu" retainaspect="1" tint="#FFFFFF"/>
+		<image name="nav_wipe_d" filename="Default/NavPanel/nav_wipe" retainaspect="1" tint="#FFFFFF"/>
+		<image name="nav_files_d" filename="Default/NavPanel/nav_files" retainaspect="1" tint="#FFFFFF"/>
+		<image name="nav_backup_d" filename="Default/NavPanel/nav_backup" retainaspect="1" tint="#FFFFFF"/>
 
 		<!-- File Manager -->
 		<shape name="fs_bg_big" color="#B4BEFE26" radius="-1" w="130" h="130" />

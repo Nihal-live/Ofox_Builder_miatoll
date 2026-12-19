@@ -1292,6 +1292,8 @@
 				<placement x="%ws_cards_x1%" y="%ws_cards_y1%" placement="4"/>
 				<image resource="style_cream"/>
 				<action function="set">theme_style_tmp=Cream</action>
+								<action function="set">needs_repack=1</action>
+								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Black</action>
 				<action function="set">theme_accent_tmp=Fox</action>
 				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
@@ -1315,6 +1317,8 @@
 				<placement x="%ws_cards_x2%" y="%ws_cards_y1%" placement="4"/>
 				<image resource="style_dark"/>
 				<action function="set">theme_style_tmp=Dark</action>
+								<action function="set">needs_repack=1</action>
+								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Gray</action>
 				<action function="set">theme_accent_tmp=Black</action>
 				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
@@ -1343,6 +1347,8 @@
 				<placement x="%ws_cards_x1%" y="%ws_cards_y2%" placement="4"/>
 				<image resource="style_black"/>
 				<action function="set">theme_style_tmp=Black</action>
+								<action function="set">needs_repack=1</action>
+								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Default</action>
 			</button>
 
@@ -1363,6 +1369,8 @@
 				<placement x="%ws_cards_x2%" y="%ws_cards_y2%" placement="4"/>
 				<image resource="style_gray"/>
 				<action function="set">theme_style_tmp=Gray</action>
+								<action function="set">needs_repack=1</action>
+								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Default</action>
 			</button>
 
@@ -1383,6 +1391,8 @@
 				<placement x="%ws_cards_x3%" y="%ws_cards_y2%" placement="4"/>
 				<image resource="style_light"/>
 				<action function="set">theme_style_tmp=Light</action>
+								<action function="set">needs_repack=1</action>
+								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Black</action>
 			</button>
 
@@ -1402,6 +1412,8 @@
 				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
 				<image resource="style_miatoll"/>
 				<action function="set">theme_style_tmp=Miatoll</action>
+								<action function="set">needs_repack=1</action>
+								<action function="set">update_style=1</action>
 				<action function="set">theme_style_act_tmp=Black</action>
 				<action function="set">theme_accent_tmp=Fox</action>
 				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
