@@ -1012,7 +1012,7 @@
 				</listitem>
 				<listitem name="{@font_delete}">
 					<icon res="hide_image"/>
-					<action function="cmd">f='%theme_font_tmp%'; case "$f" in /data/recovery/Fox/fonts/*) rm -f "${f}.ttf";; esac;</action>
+					<action function="cmd">f='%theme_font_tmp%'; case "$f" in /persist/Fox/fonts/*) rm -f "${f}.ttf";; esac;</action>
 					<action function="set">theme_font_tmp=Roboto</action>
 					<action function="set">needs_repack=1</action>
 					<action function="set">update_fonts=1</action>
@@ -1138,7 +1138,7 @@
 				</listitem>
 				<listitem name="{@font_delete}">
 					<icon res="hide_image"/>
-					<action function="cmd">f='%theme_sec_font_tmp%'; case "$f" in /data/recovery/Fox/fonts/*) rm -f "${f}.ttf";; esac;</action>
+					<action function="cmd">f='%theme_sec_font_tmp%'; case "$f" in /persist/Fox/fonts/*) rm -f "${f}.ttf";; esac;</action>
 					<action function="set">theme_sec_font_tmp=GoogleSans</action>
 					<action function="set">needs_repack=1</action>
 					<action function="set">update_fonts=1</action>
@@ -2209,8 +2209,8 @@
 			</text>
 			<action>
 				<condition var1="tw_filename" op="modified"/>
-				<action function="cmd">mkdir -p /data/recovery/Fox/fonts; cp -f "%font_path%/%font_pick_name%" "/data/recovery/Fox/fonts/%font_pick_name%";</action>
-				<action function="set">theme_font_tmp=/data/recovery/Fox/fonts/%font_pick_name%</action>
+				<action function="cmd">mkdir -p /persist/Fox/fonts; cp -f "%font_path%/%font_pick_name%" "/persist/Fox/fonts/%font_pick_name%";</action>
+				<action function="set">theme_font_tmp=/persist/Fox/fonts/%font_pick_name%</action>
 				<action function="set">needs_repack=1</action>
 				<action function="set">update_fonts=1</action>
 				<action function="page">ext_custom_fonts</action>
@@ -2260,8 +2260,8 @@
 			</text>
 			<action>
 				<condition var1="tw_filename" op="modified"/>
-				<action function="cmd">mkdir -p /data/recovery/Fox/fonts; cp -f "%font_path%/%font_pick_name%" "/data/recovery/Fox/fonts/%font_pick_name%";</action>
-				<action function="set">theme_sec_font_tmp=/data/recovery/Fox/fonts/%font_pick_name%</action>
+				<action function="cmd">mkdir -p /persist/Fox/fonts; cp -f "%font_path%/%font_pick_name%" "/persist/Fox/fonts/%font_pick_name%";</action>
+				<action function="set">theme_sec_font_tmp=/persist/Fox/fonts/%font_pick_name%</action>
 				<action function="set">needs_repack=1</action>
 				<action function="set">update_fonts=1</action>
 				<action function="page">ext_custom_fonts_sec</action>
