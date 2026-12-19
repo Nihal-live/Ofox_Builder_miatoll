@@ -1311,6 +1311,28 @@
 				<condition var1="theme_style_tmp" var2="Light"/>
 				<image resource="style_apply_black"/>
 			</image>
+
+			<!-- Miatoll (our theme) -->
+			<image>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<image resource="style_shadow"/>
+			</image>
+
+			<button>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<image resource="style_miatoll"/>
+				<action function="set">theme_style_tmp=Miatoll</action>
+				<action function="set">theme_style_act_tmp=Black</action>
+				<action function="set">theme_accent_tmp=Fox</action>
+				<action function="set">theme_accent_light_tmp=#B4BEFE</action>
+				<action function="set">theme_accent_dark_tmp=#8F9BE8</action>
+			</button>
+
+			<image>
+				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
+				<condition var1="theme_style_tmp" var2="Miatoll"/>
+				<image resource="style_apply_black"/>
+			</image>
 			 
 
 			<!-- Accent colors -->

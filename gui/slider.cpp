@@ -149,10 +149,14 @@ int GUISlider::Render(void)
 	// end of the surface, which crashed recovery while dragging the slider.
 	if (sSliderUsed && sSliderUsed->GetResource() && sCurTouchX > mRenderX)
 	{
-		int usedW = sCurTouchX - mRenderX;
+		// Extend the fill under the thumb so the colour never leaves a gap
+		// between the track fill and the knob.
+		int usedW = (sCurTouchX - mRenderX) + sTouchW;
 		int usedH = mRenderH;
 		int imgW = (int)sSliderUsed->GetWidth();
 		int imgH = (int)sSliderUsed->GetHeight();
+		if (usedW > mRenderW)
+			usedW = mRenderW;
 		if (usedW > imgW)
 			usedW = imgW;
 		if (usedH > imgH)
@@ -185,18 +189,14 @@ int GUISlider::Update(void)
 
 	if (sAnimating)
 	{
-		// Eased thumb movement: the thumb follows the finger quickly, while
-		// release/cancel settles back with a softer spring.
+		// Drag is tracked 1:1 in NotifyTouch; only the release/cancel return
+		// is animated, and it settles in a few frames so it never feels slow.
 		int delta = sTargetTouchX - sCurTouchX;
-		if (delta == 0) {
-			sAnimating = false;
-		} else if (abs(delta) < 2) {
+		if (delta == 0 || abs(delta) < 4) {
 			sCurTouchX = sTargetTouchX;
 			sAnimating = false;
 		} else {
-			// Continuous eased horizontal lerp: dragging tracks quickly, while
-			// release/cancel smoothly settles back to the track start.
-			int step = (int)(delta * (sDragging ? 0.5f : 0.25f));
+			int step = delta / 2;
 			if (step == 0)
 				step = (delta > 0) ? 1 : -1;
 			sCurTouchX += step;
@@ -245,8 +245,12 @@ int GUISlider::NotifyTouch(TOUCH_STATE state, int x, int y)
 			sTargetTouchX = mRenderX;
 		if (sTargetTouchX > mRenderX + mRenderW - sTouchW)
 			sTargetTouchX = mRenderX + mRenderW - sTouchW;
-		sAnimating = true;
-		sUpdate = 1;
+		// Follow the finger immediately instead of easing behind it.
+		if (sCurTouchX != sTargetTouchX) {
+			sCurTouchX = sTargetTouchX;
+			sUpdate = 1;
+		}
+		sAnimating = false;
 		break;
 
 	case TOUCH_RELEASE:
