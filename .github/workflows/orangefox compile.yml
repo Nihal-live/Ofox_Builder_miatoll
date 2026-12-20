@@ -1,0 +1,75 @@
+name: Build OrangeFox Recovery (miatoll)
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Encryption variant to build
+        type: choice
+        required: true
+        default: FBEv2
+        options:
+          - FBEv1
+          - FBEv2
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      FOX_VARIANT: ${{ inputs.variant }}
+      FOX_BUILD_DEVICE: miatoll
+      ALLOW_MISSING_DEPENDENCIES: 'true'
+      LC_ALL: C
+
+    steps:
+      - name: Sync OrangeFox fox_12.1 source
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git clone --depth=1 https://gitlab.com/OrangeFox/sync.git fox-sync
+          ./fox-sync/orangefox_sync.sh --branch 12.1 --path "$GITHUB_WORKSPACE/fox_12.1"
+
+      - name: Check out miatoll device tree
+        uses: actions/checkout@v4
+        with:
+          path: fox_12.1/device/xiaomi/miatoll
+
+      - name: Configure and build recovery
+        shell: bash
+        working-directory: fox_12.1
+        run: |
+          set -euxo pipefail
+          case "$FOX_VARIANT" in
+            FBEv1|FBEv2) ;;
+            *) echo "Unsupported FOX_VARIANT: $FOX_VARIANT" >&2; exit 2 ;;
+          esac
+          # Match the selected variant's kernel and DTB set before invoking the build.
+          if [[ "$FOX_VARIANT" == FBEv2 ]]; then
+            test -s device/xiaomi/miatoll/prebuilt/fbev2/Image.gz-dtb
+            test -s device/xiaomi/miatoll/prebuilt/fbev2/dtbo.img
+            test -s device/xiaomi/miatoll/prebuilt/fbev2/dtbs/cust-atoll-ab.dtb
+          else
+            test -s device/xiaomi/miatoll/prebuilt/Image.gz-dtb
+            test -s device/xiaomi/miatoll/prebuilt/dtbo.img
+            test -s device/xiaomi/miatoll/prebuilt/dtbs/atoll.dtb
+          fi
+          # Set this before envsetup so device exports cannot leak from another tree.
+          export FOX_BUILD_DEVICE=miatoll
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          source build/envsetup.sh
+          lunch twrp_miatoll-eng
+          mka adbd recoveryimage
+
+      - name: Publish build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-miatoll-${{ inputs.variant }}
+          if-no-files-found: error
+          path: |
+            fox_12.1/out/target/product/miatoll/recovery.img
+            fox_12.1/out/target/product/miatoll/OrangeFox*.zip
