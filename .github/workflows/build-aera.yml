@@ -61,13 +61,15 @@ jobs:
           wait
           sudo apt-get clean
           sudo rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+          sudo rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/* 2>/dev/null || true
+          FREE_GIB=$(df -BG --output=avail / | tail -n1 | tr -dc '0-9')
+          echo "Disk available before source sync: ${FREE_GIB} GiB"
           df -h /
           free -h
-
-      - name: Add swap for memory-heavy Android build
-        uses: pierotofy/set-swap-space@master
-        with:
-          swap-size-gb: 12
+          if (( FREE_GIB < 50 )); then
+            echo "::error::Only ${FREE_GIB} GiB is available before Android sync; refusing a partial source checkout."
+            exit 1
+          fi
 
       - name: Install repo launcher
         shell: bash
@@ -114,7 +116,37 @@ jobs:
           cp -fv "$src" "$dst"
           sha256sum "$src" "$dst"
 
+      - name: Configure post-sync swap and report build headroom
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$GITHUB_WORKSPACE/AERA_16.0"
+          free_gib=$(df -BG --output=avail "$source_dir" | tail -n1 | tr -dc '0-9')
+          reserve_gib=10
+          requested_swap_gib=8
+          if (( free_gib < reserve_gib )); then
+            echo "::error::Only ${free_gib} GiB remains after sync; reserve ${reserve_gib} GiB for Soong/Ninja and the recovery image."
+            df -h "$source_dir"
+            exit 1
+          fi
+          swap_gib=$((free_gib - reserve_gib))
+          (( swap_gib <= requested_swap_gib )) || swap_gib=$requested_swap_gib
+          echo "Post-sync free disk=${free_gib} GiB; allocating ${swap_gib} GiB swap; retaining at least ${reserve_gib} GiB build headroom."
+          if (( swap_gib > 0 )); then
+            sudo fallocate -l "${swap_gib}G" /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=$((swap_gib * 1024)) status=none
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile >/dev/null
+            sudo swapon /swapfile
+            sudo sysctl -w vm.swappiness=10 >/dev/null
+          fi
+          echo 'AERA_BUILD_JOBS=1' >> "$GITHUB_ENV"
+          df -h "$source_dir"
+          free -h
+          swapon --show
+
       - name: Build AERA Recovery
+        id: aera_build
+        continue-on-error: true
         shell: bash
         working-directory: AERA_16.0
         run: |
@@ -128,8 +160,19 @@ jobs:
           export LC_ALL=C
           source device/xiaomi/miatoll/vendorsetup.sh
           source build/envsetup.sh
+          (
+            while sleep 120; do
+              echo "=== AERA runner resources $(date -Is) ==="
+              df -h "$GITHUB_WORKSPACE/AERA_16.0"
+              free -h
+              cat /sys/fs/cgroup/memory.events 2>/dev/null || true
+            done
+          ) &
+          monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true; wait "$monitor_pid" 2>/dev/null || true' EXIT
           lunch twrp_miatoll-bp2a-eng
-          mka adbd recoveryimage -j1
+          echo "Building with ${AERA_BUILD_JOBS:-1} job(s)"
+          mka adbd recoveryimage -j"${AERA_BUILD_JOBS:-1}"
           mkdir -p "$GITHUB_WORKSPACE/aera-artifacts"
           find out/target/product/miatoll -maxdepth 1 -type f -name '*.img' -size +0c -exec cp -v {} "$GITHUB_WORKSPACE/aera-artifacts/" \;
           find "$GITHUB_WORKSPACE/aera-artifacts" -maxdepth 1 -type f -name '*.img' -print -quit | grep -q . || {
@@ -145,6 +188,16 @@ jobs:
             fi
           done < <(find "$GITHUB_WORKSPACE/aera-artifacts" -maxdepth 1 -type f -name '*.img' -print)
 
+      - name: Capture AERA build failure resources
+        if: always()
+        shell: bash
+        run: |
+          date -Is
+          df -h / "$GITHUB_WORKSPACE/AERA_16.0" || true
+          free -h || true
+          swapon --show || true
+          cat /sys/fs/cgroup/memory.events 2>/dev/null || true
+
       - name: Upload AERA recovery images and build log
         if: always()
         uses: actions/upload-artifact@v4
@@ -155,3 +208,8 @@ jobs:
             aera-build.log
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Fail workflow if AERA build failed
+        if: steps.aera_build.outcome != 'success'
+        shell: bash
+        run: exit 1
