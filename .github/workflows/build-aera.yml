@@ -66,7 +66,7 @@ jobs:
           MNT_FREE=0
           MNT_SEPARATE=0
           SOURCE_DIR="$GITHUB_WORKSPACE/AERA_16.0"
-          SWAP_FILE=/swapfile
+          SWAP_FILE="/swapfile-aera-${GITHUB_RUN_ID}"
           if mountpoint -q /mnt 2>/dev/null && [[ "$(df --output=source /mnt | tail -n1)" != "$(df --output=source / | tail -n1)" ]]; then
             MNT_SEPARATE=1
             MNT_FREE=$(df -BG --output=avail /mnt | tail -n1 | tr -dc '0-9')
@@ -75,7 +75,7 @@ jobs:
           if (( MNT_SEPARATE == 1 && MNT_FREE > ROOT_FREE )); then
             AVAILABLE_GIB=$MNT_FREE
             SOURCE_DIR=/mnt/AERA_16.0
-            SWAP_FILE=/mnt/aera_swapfile
+            SWAP_FILE="/mnt/aera_swapfile-${GITHUB_RUN_ID}"
             sudo mkdir -p "$SOURCE_DIR"
             sudo chown "$(id -u):$(id -g)" /mnt "$SOURCE_DIR"
           fi
