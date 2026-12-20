@@ -1,68 +1,60 @@
-# Device tree for Redmi miatoll devices (codenamed _curtana/excalibur/joyeuse/gram_)
+# AERA Recovery device tree for Xiaomi miatoll
 
+Experimental community bring-up for the Xiaomi Redmi Note 9 family (`miatoll`: `curtana`, `joyeuse`, `excalibur`, `gram`) on AERA Recovery Android 16 (`aera-16.0`). This tree is **not official AERA support**. A successful build is not evidence of boot, touch, display, USB, or decryption compatibility; keep a tested stock restore path and validate on the exact device/firmware before flashing.
 
-## Device specifications
+## Device baseline
 
-| Device                  | Redmi miatoll (Note 9S/Pro/Pro Max/POCO M2 Pro)             |
-| ----------------------- | :---------------------------------------------------------- |
-| SoC                     | Qualcomm SM7125 Snapdragon 720G                             |
-| CPU                     | Octa-core (2x2.3 GHz Kryo 465 Gold & 6x1.8 GHz Kryo 465 Silver) |
-| GPU                     | Adreno 618                                                  |
-| Memory                  | 4GB / 6GB RAM                                               |
-| Shipped Android version | 10 (MIUI 11)                                                |
-| Storage                 | 64/128GB                                                    |
-| MicroSD                 | MicroSDXC                                                   |
-| Battery                 | Non-removable Li-Po 5020 mAh                                |
-| Display                 | 1080 x 2400 pixels, 20:9 ratio, 6.67 inches, IPS LCD (~395 ppi density)                              |
+| Property | miatoll |
+| --- | --- |
+| SoC | Qualcomm SM7125 / Snapdragon 720G (`atoll`) |
+| GPU | Adreno 618 |
+| Layout | A-only, dedicated recovery partition, dynamic `super` |
+| Recovery partition budget | 128 MiB (134,217,728 bytes) |
+| Boot image header | v2, embedded kernel/DTB and recovery DTBO |
+| Storage | UFS plus MicroSDXC |
+| Encryption | Separate FBEv1 and FBEv2 fstab data; AERA workflow defaults to FBEv2 |
+| Kernel | Erabous 4.14.357 source build for the FBEv2 workflow; tree prebuilts remain for recovery-only/FBEv1 builds |
 
-## Device image
+The AERA Chiron tree is used as a **structural reference** for a non-A/B Qualcomm device, not as a source of Chiron-specific boot parameters, vendor blobs, display paths, keymaster versions, or partition sizes. miatoll uses its own SM7125 boot layout, dynamic-partition geometry, display stack, and Keymaster 4.x/Gatekeeper services.
 
-![Redmi Note 9S](https://camo.githubusercontent.com/ffd6c3fbdcb8e4cc6ed9ad884b32a9d5009d307a8bae29e760019f8457e8fcf5/68747470733a2f2f63646e2d66696c65732e6b696d6f76696c2e636f6d2f64656661756c742f303030342f33362f7468756d625f3333353731385f64656661756c745f6269672e6a706567 "Redmi Note 9S")
+## AERA build workflow
 
----
-## Kernels
-- [FBE v1](https://github.com/Klozz/android_kernel_xiaomi_sm6250)
+Run **Build AERA Recovery (miatoll)** from GitHub Actions on this branch. The workflow:
 
-- [FBE v2](https://github.com/RiteshSahany/kernel_xiaomi_sm6250.git)
+1. Builds the Erabous kernel using the existing Erabous-aware kernel workflow (for FBEv2 builds).
+2. Syncs AERA Android 16 (`aera-16.0`), checks out this device tree into `device/xiaomi/miatoll`, and stages the matching kernel.
+3. Sets `AERA_BUILD_DEVICE=miatoll` and the selected `MIATOLL_FBE_VARIANT` before `build/envsetup.sh`, then builds `twrp_miatoll-bp2a-eng` and `recoveryimage`.
+4. Checks for a non-empty recovery image and checks that it fits the configured 128 MiB partition budget.
 
----
-## Copyright notice
- ```
-  /*
-  *  Copyright (C) 2020-2026 The OrangeFox Recovery Project
-  *
-  * This program is free software: you can redistribute it and/or modify
-  * it under the terms of the GNU General Public License as published by
-  * the Free Software Foundation, either version 3 of the License, or
-  * (at your option) any later version.
-  *
-  * This program is distributed in the hope that it will be useful,
-  * but WITHOUT ANY WARRANTY; without even the implied warranty of
-  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  * GNU General Public License for more details.
-  *
-  * You should have received a copy of the GNU General Public License
-  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-  *
-  */
-  ```
+The AERA Android 16 manifest and its required AERA forks are currently public; HTTPS source sync does not need a GitHub token.
 
-## Build OrangeFox 12.1
+For a manual local build, use an AERA 16.0 checkout with the required private-source access:
 
-This tree targets OrangeFox `fox_12.1`. In GitHub Actions, run **OrangeFox Compile** from the Actions tab and select the encryption variant matching the ROM on the device. The workflow syncs OrangeFox source, checks that the variant's matching prebuilt kernel and DTBO exist, and runs `mka adbd recoveryimage`. It uploads `recovery.img` and any matching OrangeFox ZIP produced in the output directory.
-
-For a local build, place this tree at `device/xiaomi/miatoll` in a clean OrangeFox 12.1 source checkout, then use a fresh shell:
-
-```bash
-export FOX_BUILD_DEVICE=miatoll
-export FOX_VARIANT=FBEv2 # or FBEv1, only if it matches the installed ROM
+```sh
+repo init -u https://github.com/AERA-Recovery/android_manifest.git -b aera-16.0 --depth=1
+repo sync -c --force-sync --no-clone-bundle --no-tags -j4
+git clone -b arena/39f3296d-ofox-builder-miatoll \
+  https://github.com/Nihal-live/Ofox_Builder_miatoll.git \
+  device/xiaomi/miatoll
+export AERA_BUILD_DEVICE=miatoll
+export MIATOLL_FBE_VARIANT=FBEv2
 export ALLOW_MISSING_DEPENDENCIES=true
 export LC_ALL=C
 source build/envsetup.sh
-lunch twrp_miatoll-eng
+lunch aera_miatoll-eng
 mka adbd recoveryimage
 ```
 
-The default build uses the checked-in, variant-specific prebuilts; it does not build the kernel source. `FOX_BUILD_FULL_KERNEL_SOURCES=1` selects the in-tree kernel build path and requires the documented kernel checkout/config/toolchain. Do not mix FBEv1 and FBEv2 kernel, DTB/DTBO, and fstab sets. A successful compile is not proof of a safe boot or working decryption: test boot, mounting, decryption, USB, and recovery operations on the intended firmware before distribution.
+Expected output is under `out/target/product/miatoll/`.
 
-OrangeFox `FOX_` settings in `vendorsetup.sh` are kept distinct from the [`AERA_` flags in the AERA wiki](https://aera-recovery.com/wiki/); AERA switches are not valid substitutes in an OrangeFox 12.1 tree.
+## Device-specific integration
+
+- `BoardConfig.mk` retains miatoll's own header-v2 offsets, dedicated recovery/DTBO budgets, dynamic-partition layout, prebuilt DTBs, display brightness node and FBE-aware fstab selection. It declares `AB_OTA_UPDATER := false` for the A-only layout.
+- `device.mk` keeps Qualcomm decryption packages, miatoll display dependencies, and recovery library relinking. Device vendor services and blobs remain in `recovery/root/`.
+- `aera_miatoll.mk` contains the AERA UI/device settings; `vendorsetup.sh` guards AERA packaging exports for this device.
+- WLAN, mobile data, audio, early settings, and Root Manager are not enabled as a claim of working support. Add them only after packaging the device-matched firmware/modules and testing their service ordering.
+- FBEv1 and FBEv2 must not be mixed. Select the variant matching the installed ROM; the Erabous full-kernel workflow is paired with the FBEv2 kernel/DTB set.
+
+## AERA source/configuration scope
+
+AERA uses `AERA_` configuration and its own Android 16 manifest/source forks. OrangeFox `FOX_` and `OF_` flags are not AERA build switches. Shared-source patches from Chiron are intentionally not copied wholesale: they include hardware-specific MSM8998/KGSL and legacy-key handling and require matching source baselines. Port shared behavior only when miatoll needs it and validate it independently.
