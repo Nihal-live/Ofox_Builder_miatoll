@@ -142,8 +142,10 @@ jobs:
           set -euo pipefail
           source_dir="$AERA_SOURCE_DIR"
           free_gib=$(df -BG --output=avail "$source_dir" | tail -n1 | tr -dc '0-9')
-          reserve_gib=9
-          requested_swap_gib=8
+          # The previous all-core build exhausted 10 GiB total swap and was
+          # terminated with exit 143. Expand swap while retaining build space.
+          reserve_gib=8
+          requested_swap_gib=18
           if (( free_gib < reserve_gib )); then
             echo "::error::Only ${free_gib} GiB remains after sync; reserve ${reserve_gib} GiB for Soong/Ninja and the recovery image."
             df -h "$source_dir"
@@ -157,7 +159,7 @@ jobs:
             sudo chmod 600 "$AERA_SWAP_FILE"
             sudo mkswap "$AERA_SWAP_FILE" >/dev/null
             sudo swapon "$AERA_SWAP_FILE"
-            sudo sysctl -w vm.swappiness=10 >/dev/null
+            sudo sysctl -w vm.swappiness=60 >/dev/null
           fi
           df -h "$source_dir"
           free -h
