@@ -88,7 +88,11 @@ static const std::string FFiles_dir = "/FFiles";
 static const std::string Fox_tmp_dir = Fox_Tmp + "/orangefox";
 static const std::string Fox_ramdisk_dir = Fox_tmp_dir + "/ramdisk"; 
 static const std::string Fox_ramdisk_sbin_dir = Fox_ramdisk_dir + "/sbin"; 
+#ifdef FOX_SETTINGS_ROOT_DIRECTORY
+static const std::string epoch_drift_file = std::string(FOX_SETTINGS_ROOT_DIRECTORY) + "/Fox/.fox_epoch_drift.cfg";
+#else
 static const std::string epoch_drift_file = "/persist/.fox_epoch_drift.cfg"; // to cater for any saved epoch_drifts
+#endif
 static const std::string Fox_OTA_info = "/orangefox.info";
 static std::string Fox_Current_Device = "default";
 static const std::string orangefox_cfg = "/etc/orangefox.cfg";
@@ -115,7 +119,11 @@ static int Fox_Current_ROM_IsMIUI = 0; // is the currently installed ROM a MIUI 
 #define FOX_MAGISK_UNINSTALLER 		"uninstall.zip"
 
 #define FOX_THEME_VERSION 		"2.1"
+#ifdef FOX_SETTINGS_ROOT_DIRECTORY
+#define FOX_PASS_IN_PERSIST 		FOX_SETTINGS_ROOT_DIRECTORY "/Fox/.fsec"
+#else
 #define FOX_PASS_IN_PERSIST 		"/persist/.fsec"
+#endif
 #define FOX_PRE_ROM_FLASH_SCRIPT  	"/system/bin/pre_rom_flash.sh"
 #define FOX_POST_ROM_FLASH_SCRIPT 	"/system/bin/post_rom_flash.sh"
 #define FOX_BEFORE_REBOOT_SCRIPT 	"/system/bin/beforereboot.sh"

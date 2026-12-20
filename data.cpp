@@ -291,7 +291,7 @@ int DataManager::LoadValues(const string & filename)
 
 // Executed when /persist is mounted
 int DataManager::FindPasswordBackup(void) {
-  #ifndef OF_DEVICE_WITHOUT_PERSIST
+  #if !defined(OF_DEVICE_WITHOUT_PERSIST) && !defined(FOX_SETTINGS_ROOT_DIRECTORY)
   if (TWFunc::Path_Exists(FOX_PASS_IN_PERSIST)) {
     bPassEnabled = TWFunc::File_Property_Get(FOX_PASS_IN_PERSIST, "fox_use_pass");
     bPassPass = TWFunc::File_Property_Get(FOX_PASS_IN_PERSIST, "fox_pass_true");
@@ -304,7 +304,7 @@ int DataManager::FindPasswordBackup(void) {
 
 // Executed after .foxs is (not) loaded
 int DataManager::RestorePasswordBackup(void) {
-  #ifndef OF_DEVICE_WITHOUT_PERSIST
+  #if !defined(OF_DEVICE_WITHOUT_PERSIST) && !defined(FOX_SETTINGS_ROOT_DIRECTORY)
   if (DataManager::GetStrValue("fox_use_pass") == "0") {
     DataManager::SetValue("fox_use_pass", bPassEnabled);
     DataManager::SetValue("fox_pass_true", bPassPass);
@@ -367,7 +367,7 @@ int DataManager::SaveValues()
 {
 #ifndef TW_OEM_BUILD
 
-  #ifndef OF_DEVICE_WITHOUT_PERSIST
+  #if !defined(OF_DEVICE_WITHOUT_PERSIST) && !defined(FOX_SETTINGS_ROOT_DIRECTORY)
   if (PartitionManager.Mount_By_Path("/persist", false))
     {
       #ifndef FOX_SETTINGS_ROOT_DIRECTORY
