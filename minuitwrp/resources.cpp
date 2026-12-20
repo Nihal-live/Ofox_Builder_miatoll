@@ -16,8 +16,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-#include <setjmp.h>
 #include <unistd.h>
 
 #include <fcntl.h>
@@ -106,28 +104,22 @@ static int open_png(const char* name, png_structp* png_ptr, png_infop* info_ptr,
     png_get_IHDR(*png_ptr, *info_ptr, width, height, &bit_depth,
             &color_type, NULL, NULL, NULL);
 
-    // Normalise every PNG flavour to 8-bit gray, RGB or RGBA. Previously
-    // 16-bit, interlaced, grayscale/alpha and tRNS images were passed straight
-    // to the row reader and produced garbage or overran the row buffer.
-    if (bit_depth == 16)
-        png_set_strip_16(*png_ptr);
-    if (color_type == PNG_COLOR_TYPE_PALETTE)
-        png_set_palette_to_rgb(*png_ptr);
-    if (color_type == PNG_COLOR_TYPE_GRAY && bit_depth < 8)
-        png_set_expand_gray_1_2_4_to_8(*png_ptr);
-    if (png_get_valid(*png_ptr, *info_ptr, PNG_INFO_tRNS))
-        png_set_tRNS_to_alpha(*png_ptr);
-    if (color_type == PNG_COLOR_TYPE_GRAY || color_type == PNG_COLOR_TYPE_GRAY_ALPHA)
-        png_set_gray_to_rgb(*png_ptr);
-
-#ifdef PNG_READ_INTERLACING_SUPPORTED
-    (void)png_set_interlace_handling(*png_ptr);
-#endif
-    png_read_update_info(*png_ptr, *info_ptr);
     *channels = png_get_channels(*png_ptr, *info_ptr);
-    if (*channels != 1 && *channels != 3 && *channels != 4) {
-        result = -7;
-        goto exit;
+
+    if (bit_depth == 8 && *channels == 3 && color_type == PNG_COLOR_TYPE_RGB) {
+        // 8-bit RGB images: great, nothing to do.
+    } else if (bit_depth <= 8 && *channels == 1 && color_type == PNG_COLOR_TYPE_GRAY) {
+        // 1-, 2-, 4-, or 8-bit gray images: expand to 8-bit gray.
+        png_set_expand_gray_1_2_4_to_8(*png_ptr);
+    } else if (bit_depth <= 8 && *channels == 1 && color_type == PNG_COLOR_TYPE_PALETTE) {
+        // paletted images: expand to 8-bit RGB.  Note that we DON'T
+        // currently expand the tRNS chunk (if any) to an alpha
+        // channel, because minui doesn't support alpha channels in
+        // general.
+        png_set_palette_to_rgb(*png_ptr);
+        *channels = 3;
+    } else if (color_type == PNG_COLOR_TYPE_PALETTE) {
+        png_set_palette_to_rgb(*png_ptr);
     }
 
     *fpp = fp;
@@ -215,12 +207,10 @@ int res_create_surface_png(const char* name, gr_surface* pSurface) {
     int result = 0;
     png_structp png_ptr = NULL;
     png_infop info_ptr = NULL;
-    png_uint_32 width = 0, height = 0;
-    png_byte channels = 0;
-    FILE* fp = NULL;
-    unsigned char* row_buf = NULL;
-    png_bytep* rows = NULL;
-    png_size_t rowbytes;
+    png_uint_32 width, height;
+    png_byte channels;
+    FILE* fp;
+    unsigned char* p_row;
     unsigned int y;
 
     *pSurface = NULL;
@@ -228,85 +218,49 @@ int res_create_surface_png(const char* name, gr_surface* pSurface) {
     result = open_png(name, &png_ptr, &info_ptr, &width, &height, &channels, &fp);
     if (result < 0) return result;
 
-    // libpng reports errors via longjmp; the jump target must live until all
-    // decoding is finished, not just inside open_png().
-    if (setjmp(png_jmpbuf(png_ptr))) {
-        result = -6;
-        goto exit;
-    }
-
-    if (width == 0 || height == 0 || width > 16384 || height > 16384) {
-        result = -10;
-        goto exit;
-    }
-
     surface = init_display_surface(width, height);
     if (surface == NULL) {
         result = -8;
         goto exit;
     }
 
-    rowbytes = png_get_rowbytes(png_ptr, info_ptr);
-    if (rowbytes < (png_size_t)width * channels) {
-        result = -11;
-        goto exit;
-    }
+#if defined(RECOVERY_ARGB) || defined(RECOVERY_BGRA) || defined(RECOVERY_ABGR)
+    png_set_bgr(png_ptr);
+#endif
 
-    row_buf = reinterpret_cast<unsigned char*>(malloc(rowbytes * height));
-    rows = reinterpret_cast<png_bytep*>(malloc(sizeof(png_bytep) * height));
-    if (row_buf == NULL || rows == NULL) {
+    p_row = reinterpret_cast<unsigned char*>(malloc(width * 4));
+    if (p_row == NULL) {
         result = -9;
         goto exit;
     }
-    for (y = 0; y < height; ++y)
-        rows[y] = row_buf + (png_size_t)y * rowbytes;
-
-    png_read_image(png_ptr, rows);
-
     for (y = 0; y < height; ++y) {
-        transform_rgb_to_draw(rows[y], surface->data + (size_t)y * width * 4, channels, width);
+        png_read_row(png_ptr, p_row, NULL);
+        transform_rgb_to_draw(p_row, surface->data + y * width * 4, channels, width);
     }
+    free(p_row);
 
-    if (channels == 4)
-        surface->format = GGL_PIXEL_FORMAT_RGBA_8888;
-    else
+    if (channels == 3)
         surface->format = GGL_PIXEL_FORMAT_RGBX_8888;
+    else
+        surface->format = GGL_PIXEL_FORMAT_RGBA_8888;
 
     *pSurface = (gr_surface) surface;
-    surface = NULL;
 
   exit:
-    free(rows);
-    free(row_buf);
-    if (fp != NULL)
-        fclose(fp);
+    fclose(fp);
     png_destroy_read_struct(&png_ptr, &info_ptr, NULL);
-    if (surface != NULL) free(surface);
+    if (result < 0 && surface != NULL) free(surface);
     return result;
 }
 
 #ifdef TW_INCLUDE_JPEG
-struct twrp_jpeg_error_mgr {
-    struct jpeg_error_mgr pub;
-    jmp_buf setjmp_buffer;
-};
-
-static void twrp_jpeg_error_exit(j_common_ptr cinfo) {
-    struct twrp_jpeg_error_mgr* err = reinterpret_cast<struct twrp_jpeg_error_mgr*>(cinfo->err);
-    longjmp(err->setjmp_buffer, 1);
-}
-
 int res_create_surface_jpg(const char* name, gr_surface* pSurface) {
     GGLSurface* surface = NULL;
-    unsigned char* row_buf = NULL;
     int result = 0, y;
     struct jpeg_decompress_struct cinfo;
-    struct twrp_jpeg_error_mgr jerr;
+    struct jpeg_error_mgr jerr;
     unsigned char* pData;
-    size_t width = 0, height = 0, stride = 0, pixelSize = 0;
-    bool created = false;
-
-    *pSurface = NULL;
+    size_t width, height, stride, pixelSize;
 
     FILE* fp = fopen(name, "rb");
     if (fp == NULL) {
@@ -315,100 +269,86 @@ int res_create_surface_jpg(const char* name, gr_surface* pSurface) {
         snprintf(resPath, sizeof(resPath)-1, TWRES "images/%s", name);
         resPath[sizeof(resPath)-1] = '\0';
         fp = fopen(resPath, "rb");
-        if (fp == NULL)
-            return -1;
+        if (fp == NULL) {
+            result = -1;
+            goto exit;
+        }
     }
 
-    cinfo.err = jpeg_std_error(&jerr.pub);
-    jerr.pub.error_exit = twrp_jpeg_error_exit;
-    if (setjmp(jerr.setjmp_buffer)) {
-        result = -1;
-        goto exit;
-    }
-
+    cinfo.err = jpeg_std_error(&jerr);
     jpeg_create_decompress(&cinfo);
-    created = true;
+
+    /* Specify data source for decompression */
     jpeg_stdio_src(&cinfo, fp);
 
-    if (jpeg_read_header(&cinfo, TRUE) != JPEG_HEADER_OK) {
-        result = -2;
+    /* Read file header, set default decompression parameters */
+    if (jpeg_read_header(&cinfo, TRUE) != JPEG_HEADER_OK)
         goto exit;
-    }
 
-    // Always decode to 3-channel RGB even for grayscale/CMYK JPEGs.
-    cinfo.out_color_space = JCS_RGB;
-    jpeg_start_decompress(&cinfo);
+    /* Start decompressor */
+    (void) jpeg_start_decompress(&cinfo);
 
-    width = cinfo.output_width;
-    height = cinfo.output_height;
-    if (width == 0 || height == 0 || width > 16384 || height > 16384 ||
-        cinfo.output_components != 3) {
-        result = -3;
-        goto exit;
-    }
-
-    if (width > (SIZE_MAX / 4) / height) {
-        result = -4;
-        goto exit;
-    }
-
+    width = cinfo.image_width;
+    height = cinfo.image_height;
     stride = 4 * width;
     pixelSize = stride * height;
 
-    surface = reinterpret_cast<GGLSurface*>(malloc(sizeof(GGLSurface) + pixelSize + SURFACE_DATA_ALIGNMENT));
+    surface = reinterpret_cast<GGLSurface*>(malloc(sizeof(GGLSurface) + pixelSize));
+    //p_row = reinterpret_cast<unsigned char*>(malloc(width * 4));
     if (surface == NULL) {
         result = -8;
         goto exit;
     }
-    pData = reinterpret_cast<unsigned char*>(surface + 1);
-    memset(surface, 0, sizeof(GGLSurface));
+
+    pData = (unsigned char*) (surface + 1);
     surface->version = sizeof(GGLSurface);
     surface->width = width;
     surface->height = height;
-    surface->stride = width; /* pixels, not bytes */
+    surface->stride = width; /* Yes, pixels, not bytes */
     surface->data = pData;
     surface->format = GGL_PIXEL_FORMAT_RGBX_8888;
 
-    row_buf = reinterpret_cast<unsigned char*>(malloc(width * 3));
-    if (row_buf == NULL) {
-        result = -9;
-        goto exit;
-    }
-
-    while (cinfo.output_scanline < cinfo.output_height) {
-        y = (int)cinfo.output_scanline;
+    for (y = 0; y < (int) height; ++y) {
         unsigned char* pRow = pData + y * stride;
-        JSAMPROW row = row_buf;
-        jpeg_read_scanlines(&cinfo, &row, 1);
-        for (size_t x = 0; x < width; ++x) {
-            unsigned char r = row_buf[x * 3];
-            unsigned char g = row_buf[x * 3 + 1];
-            unsigned char b = row_buf[x * 3 + 2];
+        jpeg_read_scanlines(&cinfo, &pRow, 1);
+
+        int x;
+        for(x = width - 1; x >= 0; x--) {
+            int sx = x * 3;
+            int dx = x * 4;
+            unsigned char r = pRow[sx];
+            unsigned char g = pRow[sx + 1];
+            unsigned char b = pRow[sx + 2];
+            unsigned char a = 0xff;
 #if defined(RECOVERY_ARGB) || defined(RECOVERY_BGRA) || defined(RECOVERY_ABGR)
-            pRow[x * 4    ] = b;
-            pRow[x * 4 + 1] = g;
-            pRow[x * 4 + 2] = r;
+            pRow[dx    ] = b; // r
+            pRow[dx + 1] = g; // g
+            pRow[dx + 2] = r; // b
+            pRow[dx + 3] = a;
 #else
-            pRow[x * 4    ] = r;
-            pRow[x * 4 + 1] = g;
-            pRow[x * 4 + 2] = b;
+            pRow[dx    ] = r; // r
+            pRow[dx + 1] = g; // g
+            pRow[dx + 2] = b; // b
+            pRow[dx + 3] = a;
 #endif
-            pRow[x * 4 + 3] = 0xff;
         }
     }
-
-    jpeg_finish_decompress(&cinfo);
     *pSurface = (gr_surface) surface;
-    surface = NULL;
 
 exit:
-    free(row_buf);
-    if (created)
-        jpeg_destroy_decompress(&cinfo);
-    if (surface != NULL)
-        free(surface);
     if (fp != NULL)
+    {
+        if (surface)
+        {
+            (void) jpeg_finish_decompress(&cinfo);
+            if (result < 0)
+            {
+                free(surface);
+            }
+        }
+        jpeg_destroy_decompress(&cinfo);
         fclose(fp);
+    }
     return result;
 }
 #endif

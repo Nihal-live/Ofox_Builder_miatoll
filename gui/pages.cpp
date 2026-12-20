@@ -604,6 +604,7 @@ static gr_surface GetPickedWallpaper(int* out_w, int* out_h)
 				if (fabsf(scale - 1.0f) > 0.001f) {
 					gr_surface scaled = NULL;
 					if (res_scale_surface(surface, &scaled, scale, scale) == 0 && scaled) {
+						gr_free_surface(surface);
 						surface = scaled;
 					} else {
 						LOGINFO("Unable to scale wallpaper '%s'\n", path.c_str());
