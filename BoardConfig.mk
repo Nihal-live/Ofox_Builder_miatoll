@@ -114,7 +114,8 @@ endif # inline kernel build
 BOARD_AVB_ENABLE := true
 BOARD_AVB_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
 
-# Partitions
+# Partitions: miatoll is A-only with a dedicated recovery partition.
+AB_OTA_UPDATER := false
 BOARD_FLASH_BLOCK_SIZE := 262144
 BOARD_BOOTIMAGE_PARTITION_SIZE := 134217728
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 134217728
