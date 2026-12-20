@@ -62,13 +62,33 @@ jobs:
           sudo apt-get clean
           sudo rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
           sudo rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/* 2>/dev/null || true
-          FREE_GIB=$(df -BG --output=avail / | tail -n1 | tr -dc '0-9')
-          echo "Disk available before source sync: ${FREE_GIB} GiB"
-          df -h /
+          ROOT_FREE=$(df -BG --output=avail / | tail -n1 | tr -dc '0-9')
+          MNT_FREE=0
+          MNT_SEPARATE=0
+          SOURCE_DIR="$GITHUB_WORKSPACE/AERA_16.0"
+          SWAP_FILE=/swapfile
+          if mountpoint -q /mnt 2>/dev/null && [[ "$(df --output=source /mnt | tail -n1)" != "$(df --output=source / | tail -n1)" ]]; then
+            MNT_SEPARATE=1
+            MNT_FREE=$(df -BG --output=avail /mnt | tail -n1 | tr -dc '0-9')
+          fi
+          AVAILABLE_GIB=$ROOT_FREE
+          if (( MNT_SEPARATE == 1 && MNT_FREE > ROOT_FREE )); then
+            AVAILABLE_GIB=$MNT_FREE
+            SOURCE_DIR=/mnt/AERA_16.0
+            SWAP_FILE=/mnt/aera_swapfile
+            sudo mkdir -p "$SOURCE_DIR"
+            sudo chown "$(id -u):$(id -g)" /mnt "$SOURCE_DIR"
+          fi
+          echo "AERA_SOURCE_DIR=$SOURCE_DIR" >> "$GITHUB_ENV"
+          echo "AERA_SWAP_FILE=$SWAP_FILE" >> "$GITHUB_ENV"
+          echo "Disk before source sync: /=${ROOT_FREE} GiB; /mnt=${MNT_FREE} GiB; separate=${MNT_SEPARATE}; source=${SOURCE_DIR}"
+          df -hT / /mnt || true
           free -h
-          if (( FREE_GIB < 50 )); then
-            echo "::error::Only ${FREE_GIB} GiB is available before Android sync; refusing a partial source checkout."
+          if (( AVAILABLE_GIB < 50 )); then
+            echo "::error::Only ${AVAILABLE_GIB} GiB is available for AERA source; refusing a partial checkout."
             exit 1
+          elif (( AVAILABLE_GIB < 65 )); then
+            echo "::warning::Only ${AVAILABLE_GIB} GiB is available; build headroom may be tight."
           fi
 
       - name: Install repo launcher
@@ -83,18 +103,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p AERA_16.0
-          cd AERA_16.0
+          mkdir -p "$AERA_SOURCE_DIR"
+          cd "$AERA_SOURCE_DIR"
           repo init -u https://github.com/AERA-Recovery/android_manifest.git -b aera-16.0 --depth=1
-          repo sync -c --force-sync --no-clone-bundle --no-tags -j4
+          repo sync -c --force-sync --no-clone-bundle --no-tags -j"$(nproc)"
 
       - name: Add miatoll device tree
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p AERA_16.0/device/xiaomi/miatoll
-          cp -a device-tree/. AERA_16.0/device/xiaomi/miatoll/
-          rm -rf AERA_16.0/device/xiaomi/miatoll/.git
+          mkdir -p "$AERA_SOURCE_DIR/device/xiaomi/miatoll"
+          cp -a device-tree/. "$AERA_SOURCE_DIR/device/xiaomi/miatoll/"
+          rm -rf "$AERA_SOURCE_DIR/device/xiaomi/miatoll/.git"
 
       - name: Stage Erabous kernel for FBEv2
         if: inputs.fbe_variant == 'FBEv2'
@@ -109,7 +129,7 @@ jobs:
         run: |
           set -euo pipefail
           src="$RUNNER_TEMP/erabous-kernel/kernel_out/Image.gz-dtb"
-          dst="AERA_16.0/device/xiaomi/miatoll/prebuilt/fbev2/Image.gz-dtb"
+          dst="$AERA_SOURCE_DIR/device/xiaomi/miatoll/prebuilt/fbev2/Image.gz-dtb"
           test -s "$src"
           test -s "$(dirname "$dst")/dtbo.img"
           test -s "$(dirname "$dst")/dtbs/cust-atoll-ab.dtb"
@@ -120,9 +140,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_dir="$GITHUB_WORKSPACE/AERA_16.0"
+          source_dir="$AERA_SOURCE_DIR"
           free_gib=$(df -BG --output=avail "$source_dir" | tail -n1 | tr -dc '0-9')
-          reserve_gib=10
+          reserve_gib=9
           requested_swap_gib=8
           if (( free_gib < reserve_gib )); then
             echo "::error::Only ${free_gib} GiB remains after sync; reserve ${reserve_gib} GiB for Soong/Ninja and the recovery image."
@@ -133,13 +153,12 @@ jobs:
           (( swap_gib <= requested_swap_gib )) || swap_gib=$requested_swap_gib
           echo "Post-sync free disk=${free_gib} GiB; allocating ${swap_gib} GiB swap; retaining at least ${reserve_gib} GiB build headroom."
           if (( swap_gib > 0 )); then
-            sudo fallocate -l "${swap_gib}G" /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=$((swap_gib * 1024)) status=none
-            sudo chmod 600 /swapfile
-            sudo mkswap /swapfile >/dev/null
-            sudo swapon /swapfile
+            sudo fallocate -l "${swap_gib}G" "$AERA_SWAP_FILE" || sudo dd if=/dev/zero of="$AERA_SWAP_FILE" bs=1M count=$((swap_gib * 1024)) status=none
+            sudo chmod 600 "$AERA_SWAP_FILE"
+            sudo mkswap "$AERA_SWAP_FILE" >/dev/null
+            sudo swapon "$AERA_SWAP_FILE"
             sudo sysctl -w vm.swappiness=10 >/dev/null
           fi
-          echo 'AERA_BUILD_JOBS=1' >> "$GITHUB_ENV"
           df -h "$source_dir"
           free -h
           swapon --show
@@ -148,12 +167,12 @@ jobs:
         id: aera_build
         continue-on-error: true
         shell: bash
-        working-directory: AERA_16.0
         run: |
           # Android's envsetup/make scripts deliberately inspect unset vars;
           # do not enable nounset (-u) while sourcing/building the platform.
           set -Ee -o pipefail
           exec > >(tee -a "$GITHUB_WORKSPACE/aera-build.log") 2>&1
+          cd "$AERA_SOURCE_DIR"
           export AERA_BUILD_DEVICE=miatoll
           export MIATOLL_FBE_VARIANT="${MIATOLL_FBE_VARIANT}"
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -163,7 +182,7 @@ jobs:
           (
             while sleep 120; do
               echo "=== AERA runner resources $(date -Is) ==="
-              df -h "$GITHUB_WORKSPACE/AERA_16.0"
+              df -h "$AERA_SOURCE_DIR"
               free -h
               cat /sys/fs/cgroup/memory.events 2>/dev/null || true
             done
@@ -171,8 +190,9 @@ jobs:
           monitor_pid=$!
           trap 'kill "$monitor_pid" 2>/dev/null || true; wait "$monitor_pid" 2>/dev/null || true' EXIT
           lunch twrp_miatoll-bp2a-eng
-          echo "Building with ${AERA_BUILD_JOBS:-1} job(s)"
-          mka adbd recoveryimage -j"${AERA_BUILD_JOBS:-1}"
+          BUILD_JOBS=$(nproc)
+          echo "Building with all ${BUILD_JOBS} available core(s)"
+          mka adbd recoveryimage -j"${BUILD_JOBS}"
           mkdir -p "$GITHUB_WORKSPACE/aera-artifacts"
           find out/target/product/miatoll -maxdepth 1 -type f -name '*.img' -size +0c -exec cp -v {} "$GITHUB_WORKSPACE/aera-artifacts/" \;
           find "$GITHUB_WORKSPACE/aera-artifacts" -maxdepth 1 -type f -name '*.img' -print -quit | grep -q . || {
@@ -193,7 +213,7 @@ jobs:
         shell: bash
         run: |
           date -Is
-          df -h / "$GITHUB_WORKSPACE/AERA_16.0" || true
+          df -h / "$AERA_SOURCE_DIR" || true
           free -h || true
           swapon --show || true
           cat /sys/fs/cgroup/memory.events 2>/dev/null || true
