@@ -27,12 +27,11 @@ env:
   NEUTRON_DIR: /home/runner/neutron-clang
   KERNEL_CCACHE_DIR: /home/runner/.ccache-kernel
   KERNEL_CACHE_FLAVOR: source
-  TOUCHSCREEN_PORT_INSTALLER: aera-builder-support/ports/yuki-touchscreen/install.sh
   PATCH_DIR: ''
 
 jobs:
   kernel:
-    name: 🧩 Kernel · Erabous + Yuki FT8756 · miatoll · ${{ github.actor }}
+    name: 🧩 Kernel · Erabous · miatoll · ${{ github.actor }}
     # Neutron Clang 24 requires GLIBC 2.38; Ubuntu 22.04 ships older GLIBC.
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -43,14 +42,6 @@ jobs:
     steps:
     - name: 📥 Checkout
       uses: actions/checkout@v7
-
-    - name: 📥 Fetch Yuki FT8756 kernel port helper
-      run: |
-        set -Eeuo pipefail
-        git clone --depth=1 --branch main \
-          https://github.com/Nihal-live/AERA-Action-Builder.git \
-          "${RUNNER_TEMP}/aera-builder-support"
-        test -x "${RUNNER_TEMP}/${TOUCHSCREEN_PORT_INSTALLER}"
 
     - name: 🧹 Fast clean-up (parallel)
       run: |
@@ -202,10 +193,6 @@ jobs:
         fi
         cd "${GITHUB_WORKSPACE}/kernel_src"
         git log -1 --oneline
-
-        # Overlay the complete pinned Yuki FT8756 driver and only its required
-        # LCT helper services onto Imperial-X. Keep the rest of Imperial-X.
-        bash "${RUNNER_TEMP}/${TOUCHSCREEN_PORT_INSTALLER}" "$PWD"
 
         # ---- apply optional patches ----
         if [ -n "$PATCH_DIR" ]; then
@@ -508,7 +495,7 @@ jobs:
 
     - name: 📊 Kernel ccache stats
       if: always() && true
-      run: CCACHE_DIR="$KERNEL_CCACHE_DIR" ccache -s
+      run: command -v ccache >/dev/null && CCACHE_DIR="$KERNEL_CCACHE_DIR" ccache -s || true
 
     - name: 🚨 Upload kernel failure diagnostics
       if: failure() && true
