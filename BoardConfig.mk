@@ -16,6 +16,9 @@
 # limitations under the License.
 #
 
+# Device-tree location; BoardConfig is evaluated before some product variables.
+DEVICE_PATH := device/xiaomi/miatoll
+
 # Architecture
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod
