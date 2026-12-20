@@ -113,7 +113,10 @@ jobs:
         shell: bash
         working-directory: AERA_16.0
         run: |
-          set -Eeuo pipefail
+          # Android's envsetup/make scripts deliberately inspect unset vars;
+          # do not enable nounset (-u) while sourcing/building the platform.
+          set -Ee -o pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/aera-build.log") 2>&1
           export AERA_BUILD_DEVICE=miatoll
           export MIATOLL_FBE_VARIANT="${MIATOLL_FBE_VARIANT}"
           export ALLOW_MISSING_DEPENDENCIES=true
@@ -144,6 +147,6 @@ jobs:
           name: AERA-miatoll-${{ inputs.fbe_variant }}-${{ github.run_id }}
           path: |
             aera-artifacts/*.img
-            AERA_16.0/build.log
+            aera-build.log
           if-no-files-found: warn
           retention-days: 14
