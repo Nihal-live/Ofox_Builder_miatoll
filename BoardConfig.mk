@@ -16,6 +16,9 @@
 # limitations under the License.
 #
 
+# Device-tree location; BoardConfig is evaluated before some product variables.
+DEVICE_PATH := device/xiaomi/miatoll
+
 # Architecture
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a-dotprod
@@ -46,6 +49,8 @@ TARGET_USES_UEFI := true
 TARGET_BOARD_PLATFORM := atoll
 TARGET_BOARD_PLATFORM_GPU := qcom-adreno618
 QCOM_BOARD_PLATFORMS += atoll
+BOARD_USES_QCOM_HARDWARE := true
+TARGET_USES_ION := true
 
 # Kernel
 BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 \
@@ -83,35 +88,28 @@ BOARD_MKBOOTIMG_ARGS += --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-# --- Prebuilt kernel
-# whether to do an inline build of the kernel sources
-ifeq ($(FOX_BUILD_FULL_KERNEL_SOURCES),1)
-    TARGET_KERNEL_SOURCE := kernel/xiaomi/miatoll
-    TARGET_KERNEL_CONFIG := vendor/curtana-fox_defconfig
-    TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-gnu-
-    TARGET_KERNEL_ADDITIONAL_FLAGS := DTC_EXT=$(shell pwd)/prebuilts/misc/$(HOST_OS)-x86/dtc/dtc
-    TARGET_KERNEL_CLANG_COMPILE := true
-    KERNEL_SUPPORTS_LLVM_TOOLS := true
-    TARGET_KERNEL_CLANG_VERSION := 13.0.0
-    TARGET_KERNEL_CLANG_PATH := $(shell pwd)/prebuilts/clang/host/linux-x86/clang-$(TARGET_KERNEL_CLANG_VERSION)
+# Erabous is built by the CI kernel job and staged as a matched prebuilt.
+# AERA recovery consumes the FBEv2 kernel/DTB set from this tree.
+BOARD_INCLUDE_RECOVERY_DTBO := true
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+MIATOLL_FBE_VARIANT ?= FBEv2
+ifeq ($(MIATOLL_FBE_VARIANT),FBEv2)
+    KERNEL_DIRECTORY := $(DEVICE_PATH)/prebuilt/fbev2
+else ifeq ($(MIATOLL_FBE_VARIANT),FBEv1)
+    KERNEL_DIRECTORY := $(DEVICE_PATH)/prebuilt
 else
-    BOARD_INCLUDE_RECOVERY_DTBO := true
-    BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-    ifeq ($(FOX_VARIANT),FBEv2)
-   	KERNEL_DIRECTORY := $(DEVICE_PATH)/prebuilt/fbev2
-    else
-    	KERNEL_DIRECTORY := $(DEVICE_PATH)/prebuilt
-    endif
-    BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_DIRECTORY)/dtbo.img
-    TARGET_PREBUILT_KERNEL := $(KERNEL_DIRECTORY)/Image.gz-dtb
-    BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_DIRECTORY)/dtbs
-endif # inline kernel build
+    $(error Unsupported MIATOLL_FBE_VARIANT='$(MIATOLL_FBE_VARIANT)')
+endif
+BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_DIRECTORY)/dtbo.img
+TARGET_PREBUILT_KERNEL := $(KERNEL_DIRECTORY)/Image.gz-dtb
+BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtbs
 
 # Avb
 BOARD_AVB_ENABLE := true
 BOARD_AVB_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
 
-# Partitions
+# Partitions: miatoll is A-only with a dedicated recovery partition.
+AB_OTA_UPDATER := false
 BOARD_FLASH_BLOCK_SIZE := 262144
 BOARD_BOOTIMAGE_PARTITION_SIZE := 134217728
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 134217728
@@ -138,21 +136,33 @@ TARGET_COPY_OUT_VENDOR := vendor
 # Recovery
 BOARD_HAS_LARGE_FILESYSTEM := true
 
-# TWRP specific build flags
-TW_THEME := portrait_hdpi
-RECOVERY_SDCARD_ON_DATA := true
-TW_EXCLUDE_DEFAULT_USB_INIT := true
-TW_EXTRA_LANGUAGES := true
-TW_DEFAULT_LANGUAGE := en
-TW_INCLUDE_NTFS_3G := true
-TW_USE_TOOLBOX := true
-TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TWRP_INCLUDE_LOGCAT := true
-TARGET_USES_LOGD := true
-TW_EXCLUDE_TWRPAPP := true
-TW_NO_SCREEN_BLANK := true
-TW_SCREEN_BLANK_ON_BOOT := true
+# AERA Recovery 16.0 device configuration
+AERA_INCLUDE_CRYPTO := true
+AERA_INCLUDE_CRYPTO_FBE := true
+AERA_USE_FSCRYPT_POLICY := 1
+AERA_SKIP_ADDITIONAL_FSTAB := true
+AERA_INCLUDE_LOGCAT := true
+AERA_INCLUDE_RESETPROP := true
+AERA_INCLUDE_LIBRESETPROP := true
+AERA_INCLUDE_REPACKTOOLS := true
+AERA_INCLUDE_NTFS_3G := true
+AERA_EXCLUDE_APEX := true
+AERA_EXCLUDE_DEFAULT_USB_INIT := true
+AERA_DEFAULT_LANGUAGE := en
+AERA_INPUT_BLACKLIST := "hbtp_vm"
+AERA_NO_TREBLE_COMPATIBILITY_CHECK := 1
+AERA_USE_TOOLBOX := true
+AERA_UI_ADAPTIVE_RESOLUTION := true
+AERA_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
+AERA_FRAMERATE := 60
+AERA_NO_SCREEN_BLANK := true
+AERA_SCREEN_BLANK_ON_BOOT := true
+AERA_THEME := portrait_hdpi
+AERA_DEVICE_VERSION := Xiaomi_miatoll
+AERA_EXCLUDE_OFFLINE_ROOT_PROVIDERS := 1
+
+# AERA source builds this legacy 4.14 device with its software renderer until
+# a matching GPU path is confirmed on hardware. Do not copy Chiron's KGSL flag.
 
 # building
 LC_ALL := C
@@ -168,7 +178,6 @@ BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 
 #
 TARGET_COPY_OUT_PRODUCT := product
-TW_INCLUDE_RESETPROP := true
 
 # cure for "ELF binaries" problems
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
@@ -176,23 +185,24 @@ BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 # deal with "error: overriding commands for target" problems
 BUILD_BROKEN_DUP_RULES := true
 
-# FBEv1 or FBEv2 ?
-ifeq ($(FOX_VARIANT),FBEv2)
-   TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/FBEv2/recovery-fbev2.fstab
-   PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv2/recovery-fbev2-wrap0.fstab:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/recovery-fbev2-wrap0.fstab
-   PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv2/twrp-fbev2.flags:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/twrp.flags
-   PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv2/wrappedkey-fix-fbev2.sh:$(TARGET_COPY_OUT_RECOVERY)/root/system/bin/wrappedkey-fix.sh
-   TW_MAX_BRIGHTNESS := 4095
-   TW_DEFAULT_BRIGHTNESS := 1638
+# Select matching encryption metadata, fstab, and wrapped-key compatibility.
+# AERA bring-up defaults to FBEv2; select FBEv1 only for a ROM verified to use it.
+MIATOLL_FBE_VARIANT ?= FBEv2
+ifeq ($(MIATOLL_FBE_VARIANT),FBEv2)
+    TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/FBEv2/recovery-fbev2.fstab
+    PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv2/recovery-fbev2.fstab:$(TARGET_COPY_OUT_RAMDISK)/etc/recovery.fstab
+    PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv2/recovery-fbev2-wrap0.fstab:$(TARGET_COPY_OUT_RAMDISK)/etc/recovery-fbev2-wrap0.fstab
+    AERA_DEFAULT_BRIGHTNESS := 1638
+    AERA_MAX_BRIGHTNESS := 4095
+else ifeq ($(MIATOLL_FBE_VARIANT),FBEv1)
+    TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/FBEv1/recovery-fbev1.fstab
+    PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv1/recovery-fbev1.fstab:$(TARGET_COPY_OUT_RAMDISK)/etc/recovery.fstab
+    AERA_DEFAULT_BRIGHTNESS := 1200
+    AERA_MAX_BRIGHTNESS := 2047
 else
-   TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/FBEv1/recovery-fbev1.fstab
-   PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv1/recovery-fbev1.fstab:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/recovery-fbev1.fstab
-   PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv1/twrp-fbev1.flags:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/twrp.flags
-   PRODUCT_COPY_FILES += $(DEVICE_PATH)/recovery/FBEv1/wrappedkey-fix-fbev1.sh:$(TARGET_COPY_OUT_RECOVERY)/root/system/bin/wrappedkey-fix.sh
-   TW_MAX_BRIGHTNESS := 2047
-   TW_DEFAULT_BRIGHTNESS := 1200
+    $(error Unsupported MIATOLL_FBE_VARIANT='$(MIATOLL_FBE_VARIANT)'; choose FBEv1 or FBEv2)
 endif
 #
 # debug for backups
-# TW_LIBTAR_DEBUG := true
+# AERA_LIBTAR_DEBUG := true
 #

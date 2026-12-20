@@ -1,101 +1,69 @@
-#
-#	This file is part of the OrangeFox Recovery Project
-# 	Copyright (C) 2020-2026 The OrangeFox Recovery Project
-#
-#	OrangeFox is free software: you can redistribute it and/or modify
-#	it under the terms of the GNU General Public License as published by
-#	the Free Software Foundation, either version 3 of the License, or
-#	any later version.
-#
-#	OrangeFox is distributed in the hope that it will be useful,
-#	but WITHOUT ANY WARRANTY; without even the implied warranty of
-#	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#	GNU General Public License for more details.
-#
-# 	This software is released under GPL version 3 or any later version.
-#	See <http://www.gnu.org/licenses/>.
-#
-# 	Please maintain this if you use this script or any part of it
-#
+# Device-specific AERA Recovery product configuration for Xiaomi miatoll.
+# Copyright (C) 2020-2026 The OrangeFox Recovery Project contributors
+# SPDX-License-Identifier: Apache-2.0
 
-# fscrypt policy
-TW_USE_FSCRYPT_POLICY := 1
+DEVICE_PATH := device/xiaomi/miatoll
 
-# shipping API
-PRODUCT_SHIPPING_API_LEVEL := 29
+$(call inherit-product, $(DEVICE_PATH)/aera_miatoll.mk)
 
-# dynamic partition stuff
+# Dynamic partitions and storage
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_SHIPPING_API_LEVEL := 30
 
-# Exclude Apex
-TW_EXCLUDE_APEX := true
-
-# decryption
+# AERA/TWRP recovery services and Qualcomm FBE integration
 PRODUCT_PACKAGES += \
     qcom_decrypt \
-    qcom_decrypt_fbe
-
-# fastbootd stuff
-PRODUCT_PACKAGES += \
+    qcom_decrypt_fbe \
     fastbootd \
     android.hardware.fastboot@1.0-impl-mock \
     android.hardware.fastboot@1.0-impl-mock.recovery
 
-# OEM otacert
-PRODUCT_EXTRA_RECOVERY_KEYS += \
-    vendor/recovery/security/miui
-
-# for Android 11 manifests
+# Android 11+ Qualcomm display interfaces used by the device's vendor stack
 PRODUCT_SOONG_NAMESPACES += \
+    $(DEVICE_PATH) \
     vendor/qcom/opensource/commonsys-intf/display
 
-# device asserts
+# Device-name aliases accepted by ROM and installer metadata
 TARGET_OTA_ASSERT_DEVICE := miatoll,curtana,excalibur,gram,joyeuse
 
-# frame rate
-TW_FRAMERATE := 60
+# Bundle Qualcomm recovery init actions. Fstab is selected in BoardConfig.mk.
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/recovery/root/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RAMDISK)/init.recovery.qcom.rc \
+    $(DEVICE_PATH)/recovery/root/init.recovery.usb.rc:$(TARGET_COPY_OUT_RAMDISK)/init.recovery.usb.rc \
+    $(DEVICE_PATH)/recovery/root/ueventd.qcom.rc:$(TARGET_COPY_OUT_RAMDISK)/ueventd.qcom.rc \
 
-ifeq ($(FOX_VARIANT),FBEv2)
 
-  # Enable project quotas and casefolding for emulated storage without sdcardfs
-  $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
-
-  # shipping API
-  PRODUCT_SHIPPING_API_LEVEL := 30
-
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.crypto.dm_default_key.options_format.version=2 \
-    ro.crypto.volume.filenames_mode=aes-256-cts \
-    ro.crypto.volume.metadata.method=dm-default-key \
-    ro.crypto.volume.options=::v2
-endif
-
-# crypto
-TW_INCLUDE_CRYPTO := true
-TW_INCLUDE_CRYPTO_FBE := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
 BOARD_USES_METADATA_PARTITION := true
 BOARD_USES_QCOM_FBE_DECRYPTION := true
 
-PLATFORM_VERSION := 99.87.36
-PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
-
-PLATFORM_SECURITY_PATCH := 2099-12-31
-VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
-
-# Recovery
+# Recovery image and Qualcomm RTC
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USES_MKE2FS := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
+TARGET_USES_LOGD := true
 
-# Vibrator
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
-
-# Libraries
-TARGET_RECOVERY_DEVICE_MODULES += libion vendor.display.config@1.0 vendor.display.config@2.0 libdisplayconfig.qti
-RECOVERY_LIBRARY_SOURCE_FILES += \
+# Stage the device's compatible Ion/display libraries for AERA's recovery linker.
+TARGET_RECOVERY_DEVICE_MODULES += \
+    libion \
+    vendor.display.config@1.0 \
+    vendor.display.config@2.0 \
+    libdisplayconfig.qti
+AERA_RECOVERY_ADDITIONAL_RELINK_LIBRARY_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libion.so \
     $(TARGET_OUT_SYSTEM_EXT_SHARED_LIBRARIES)/vendor.display.config@1.0.so \
     $(TARGET_OUT_SYSTEM_EXT_SHARED_LIBRARIES)/vendor.display.config@2.0.so \
     $(TARGET_OUT_SYSTEM_EXT_SHARED_LIBRARIES)/libdisplayconfig.qti.so
-#
+
+# Package the variant's wrapped-key hook into recovery ramdisk.
+ifeq ($(MIATOLL_FBE_VARIANT),FBEv2)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/recovery/FBEv2/wrappedkey-fix-fbev2.sh:$(TARGET_COPY_OUT_RAMDISK)/system/bin/wrappedkey-fix.sh
+else ifeq ($(MIATOLL_FBE_VARIANT),FBEv1)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/recovery/FBEv1/wrappedkey-fix-fbev1.sh:$(TARGET_COPY_OUT_RAMDISK)/system/bin/wrappedkey-fix.sh \
+    $(DEVICE_PATH)/recovery/FBEv1/recovery-fbev1.fstab:$(TARGET_COPY_OUT_RAMDISK)/etc/recovery-fbev1.fstab
+endif
+
+# Keep the process scheduling profiles required by logd and key services.
+PRODUCT_COPY_FILES += \
+    system/core/libprocessgroup/profiles/task_profiles.json:recovery/root/system/etc/task_profiles.json
