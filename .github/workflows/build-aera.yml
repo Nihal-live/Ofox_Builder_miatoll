@@ -26,11 +26,9 @@ jobs:
     if: inputs.fbe_variant == 'FBEv2'
     uses: ./.github/workflows/erabous-kernel.yml
     with:
-      BUILD_MODE: kernel-only
       DEVICE_NAME: miatoll
       KERNEL_REPO: https://github.com/Nihal-live/Erabous_Kernel.git
       KERNEL_BRANCH: main
-      KERNEL_VARIANT: fbev2
 
   aera-recovery:
     name: Sync AERA 16 and build recovery
