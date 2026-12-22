@@ -1,0 +1,132 @@
+name: Build OrangeFox Recovery from source (miatoll)
+
+on:
+  workflow_dispatch:
+    inputs:
+      fox_version:
+        description: Official OrangeFox source and matching original device tree
+        type: choice
+        required: true
+        default: '16.0'
+        options:
+          - '16.0'
+          - '12.1'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: orangefox-miatoll-${{ inputs.fox_version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: OrangeFox ${{ inputs.fox_version }} · official UI/source · miatoll
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      FOX_VERSION: ${{ inputs.fox_version }}
+      FOX_BUILD_DEVICE: miatoll
+      FOX_VARIANT: FBEv2
+      ALLOW_MISSING_DEPENDENCIES: 'true'
+      LC_ALL: C
+    steps:
+      - name: Check out the preserved original device tree
+        uses: actions/checkout@v4
+        with:
+          repository: Nihal-live/Ofox_Builder_miatoll
+          ref: ${{ inputs.fox_version == '16.0' && 'dt-fox_16.0' || 'dt-fox_12.1' }}
+          path: device-tree
+
+      - name: Free disposable runner storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                   /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules \
+                   /usr/local/share/chromium /home/runner/.cache /home/runner/.npm \
+                   /home/runner/.gradle; do
+            sudo rm -rf "$d" &
+          done
+          wait
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+          df -h /
+
+      - name: Install repo launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod 0755 /usr/local/bin/repo
+          repo --version
+
+      - name: Sync official OrangeFox recovery, UI and vendor source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 https://gitlab.com/OrangeFox/sync.git orangefox-sync
+          bash orangefox-sync/orangefox_sync.sh \
+            --branch "$FOX_VERSION" --path "$GITHUB_WORKSPACE/OrangeFox"
+
+      - name: Verify that recovery UI comes from official source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d OrangeFox/bootable/recovery
+          test -d OrangeFox/bootable/recovery/gui
+          test -d OrangeFox/vendor/recovery
+          git -C OrangeFox/bootable/recovery log -1 --oneline
+          git -C OrangeFox/vendor/recovery log -1 --oneline
+          echo "Using official OrangeFox bootable/recovery UI source; no UI branch or prebuilt UI is used."
+
+      - name: Install the original miatoll device tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p OrangeFox/device/xiaomi/miatoll
+          cp -a device-tree/. OrangeFox/device/xiaomi/miatoll/
+          rm -rf OrangeFox/device/xiaomi/miatoll/.git
+          test -s OrangeFox/device/xiaomi/miatoll/twrp_miatoll.mk
+          test -s OrangeFox/device/xiaomi/miatoll/prebuilt/fbev2/Image.gz-dtb
+
+      - name: Build OrangeFox entirely from recovery source
+        shell: bash
+        working-directory: OrangeFox
+        run: |
+          set -Eeuo pipefail
+          export FOX_BUILD_DEVICE=miatoll
+          export FOX_VARIANT=FBEv2
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          source build/envsetup.sh
+          if [ "$FOX_VERSION" = "16.0" ]; then
+            lunch twrp_miatoll-bp2a-eng
+          else
+            lunch twrp_miatoll-eng
+          fi
+          # The preserved tree optionally points to a local Magisk package.
+          # Use OrangeFox's source/default packaging when that file is absent.
+          if [ ! -s "$HOME/Magisk/Magisk-v30.7.zip" ]; then
+            unset FOX_USE_SPECIFIC_MAGISK_ZIP
+          fi
+          mka adbd recoveryimage -j4
+          test -s out/target/product/miatoll/recovery.img
+          size=$(stat -c '%s' out/target/product/miatoll/recovery.img)
+          echo "recovery.img: $size bytes"
+          if (( size > 134217728 )); then
+            echo "Recovery image exceeds the 128 MiB partition budget" >&2
+            exit 1
+          fi
+
+      - name: Upload OrangeFox recovery image and installer packages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-miatoll-${{ inputs.fox_version }}-${{ github.run_id }}
+          path: |
+            OrangeFox/out/target/product/miatoll/recovery.img
+            OrangeFox/out/target/product/miatoll/OrangeFox*.zip
+          if-no-files-found: warn
+          retention-days: 30
